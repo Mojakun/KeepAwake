@@ -12,12 +12,11 @@ permissions:
 
 concurrency:
   # A new push to a pull request cancels the run for its older commit.
-  # Pushes to staging and calls from release.yml each get their own group: a shared group keeps
-  # only one pending run and cancels the rest, so some commits would never be tested.
-  # (In a called workflow, github.workflow is the caller's name, so only this workflow's own
-  # pull request runs share a group.)
-  group: test-${{ github.workflow == 'Test' && github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.workflow == 'Test' && github.event_name == 'pull_request' }}
+  # Pushes to staging and the post-merge run called from release.yml (a "closed" event) each get
+  # their own group: a shared group keeps only one pending run and cancels the rest, so some
+  # commits would never be tested.
+  group: test-${{ github.event_name == 'pull_request' && github.event.action != 'closed' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action != 'closed' }}
 
 jobs:
   test:

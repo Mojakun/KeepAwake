@@ -28,7 +28,7 @@ This installs `~/Applications/KeepAwake.app` and launches it.
 swift test
 ```
 
-GitHub Actions runs the tests on every pull request and on every push to `staging`.
+GitHub Actions runs the tests on every pull request (except the sync pull requests it opens itself) and on every push to `staging`.
 
 ## Branches and releases
 

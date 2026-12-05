@@ -69,7 +69,7 @@ Merge with **Create a merge commit**. After the merge, GitHub Actions:
 2. creates the `v<version>` tag and GitHub Release
 3. opens a main → staging pull request, "Sync main into staging"
 
-The release is done when the `Release` workflow is green in the Actions tab.
+The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
 
 ### 4. Merge the sync pull request
 
@@ -83,5 +83,6 @@ git pull
 ## Troubleshooting
 
 - **The tests failed after the merge and no tag was created**: open the failed `Release` run in the Actions tab and fix the cause. If it was a flaky failure, use "Re-run failed jobs"; the tag and release are created when it passes.
+- **The release failed because `v<version>` already exists for another commit**: re-running fails the same way. Bump the version on a work branch, merge it into `staging`, and merge the next release pull request.
 - **No sync pull request was opened**: the sync pull request is only opened after the release succeeds. If the `Release` run failed, fix that first.
 - **Opening the sync pull request failed**: check the `sync` job of the `Release` run. To open it by hand: `gh pr create --base staging --head main --title "Sync main into staging" --body ""`
