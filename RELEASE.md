@@ -11,7 +11,7 @@
 
 The release automation expects these GitHub settings:
 
-- **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the `Release` workflow cannot open the sync pull request.
+- **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the Release to main and sync pull requests can't be opened.
 - **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required.
 - **Rules for `staging`**: no deletion or force pushes.
 - **Settings → General → Pull Requests**: "Automatically delete head branches" is off, so `staging` survives the release merge. (The `staging` rule also protects it.)
@@ -31,6 +31,8 @@ gh pr create --base staging --title "What this does" --body ""
 
 The tests run on the pull request. Merge it once they pass (squash or merge commit are both fine).
 
+Whenever `staging` changes, GitHub Actions opens a `staging` → `main` pull request called "Release to main" (unless one is already open). It can stay open until you are ready to release. Its `check-version` check stays red until the version is bumped; that is expected.
+
 ## Making a release
 
 ### 1. Bump the version
@@ -48,7 +50,9 @@ On a work branch (for example `release/1.1.0`), set both of these keys in `Resou
 - New features that keep existing behavior: bump MINOR and reset PATCH (`1.0.1` → `1.1.0`)
 - Changes that break existing behavior: bump MAJOR and reset the rest (`1.1.0` → `2.0.0`)
 
-### 2. Open a staging → main pull request
+### 2. Check the Release to main pull request
+
+The `staging` → `main` pull request "Release to main" is already open (it was opened when `staging` changed). If it is missing, open it yourself:
 
 ```sh
 gh pr create --base main --head staging --title "Release to main" --body ""
@@ -68,6 +72,7 @@ Merge with **Create a merge commit**. After the merge, GitHub Actions:
 1. runs the tests again
 2. creates the `v<version>` tag and GitHub Release, with `KeepAwake.dmg` and install instructions attached
 3. opens a main → staging pull request, "Sync main into staging"
+4. checks the open Release to main pull request (if any) again, now that the new tag exists
 
 The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
 
@@ -84,5 +89,6 @@ git pull
 
 - **The tests failed after the merge and no tag was created**: open the failed `Release` run in the Actions tab and fix the cause. If it was a flaky failure, use "Re-run failed jobs"; the tag and release are created when it passes. If only the `release` job failed and the run is older than the artifact retention (90 days at most), use "Re-run all jobs" instead: the DMG artifact from the tests has expired and is built again.
 - **The release failed because `v<version>` already exists for another commit, or is older than the latest release** (for example, a newer version was released before a failed run was re-run): re-running fails the same way. Bump the version on a work branch, merge it into `staging`, and merge the next release pull request.
+- **No Release to main pull request was opened**: check the `Release PR` run for the latest push to `staging`. It is skipped when `staging` has no file changes against `main`.
 - **No sync pull request was opened**: the sync pull request is only opened after the release succeeds. If the `Release` run failed, fix that first.
 - **Opening the sync pull request failed**: check the `sync` job of the `Release` run. To open it by hand: `gh pr create --base staging --head main --title "Sync main into staging" --body ""`
