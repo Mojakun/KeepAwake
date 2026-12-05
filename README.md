@@ -54,18 +54,21 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 
 | Path | Role |
 |---|---|
-| `Sources/KeepAwakeCore` | State, deadlines and all user-facing text (`Strings.swift`); no OS dependencies |
+| `Sources/KeepAwakeCore` | State, deadlines and the access to all user-facing text (`Strings.swift`); no OS dependencies |
 | `Sources/KeepAwakeSystem` | Wrappers around macOS features (IOKit, timers, login items) |
 | `Sources/KeepAwakeUI` | The menu bar item and its menu |
 | `Sources/KeepAwake` | App entry point that wires everything together |
 | `Resources/Info.plist` | App metadata |
+| `Resources/<language>.lproj` | The app's text in each language |
 | `scripts/build.sh` | Builds the .app and installs it |
 | `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
 | `scripts/package.sh` | Builds the universal release DMG (used by GitHub Actions) |
 
 ## Localization
 
-The UI is in English for now. Every user-facing string lives in `Sources/KeepAwakeCore/Strings.swift` as a complete phrase with placeholders, so it can be switched to `String(localized:)` and translated without touching the rest of the code.
+The app follows the language set in macOS. Its text lives in `Resources/<language>.lproj/Localizable.strings`; English (`Resources/en.lproj`) is the source, and anything not translated falls back to it. The code reads the text only through `Sources/KeepAwakeCore/Strings.swift`, where each entry is a complete phrase with placeholders.
+
+To add a language, copy `Resources/en.lproj` to `Resources/<language>.lproj` and translate the values. `swift test` checks that every translation has the same keys and placeholders as English. Debug builds without an app bundle (`swift run`, the tests) are always in English, read from `Resources/en.lproj`. Build the app with `scripts/build.sh` to see it in other languages.
 
 ## License
 

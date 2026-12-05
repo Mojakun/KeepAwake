@@ -7,6 +7,8 @@ swift build -c release --product KeepAwake
 rm -rf build && mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/KeepAwake" "$APP/Contents/MacOS/KeepAwake"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Resources"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
 mkdir -p ~/Applications
 pkill -x KeepAwake || true
