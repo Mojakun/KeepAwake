@@ -11,7 +11,7 @@
 
 The release automation expects these GitHub settings:
 
-- **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, opening the Release to main and sync pull requests fails.
+- **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the `Release` workflow cannot open the sync pull request.
 - **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required.
 - **Rules for `staging`**: no deletion or force pushes.
 - **Settings → General → Pull Requests**: "Automatically delete head branches" is off, so `staging` survives the release merge. (The `staging` rule also protects it.)
@@ -73,7 +73,7 @@ The release is done when the `Release` workflow is green in the Actions tab.
 
 ### 4. Merge the sync pull request
 
-Merge "Sync main into staging" with **Create a merge commit** (not squash or rebase). Then update your local `staging`:
+Merge "Sync main into staging" with **Create a merge commit** (not squash or rebase). Its checks don't run: GitHub doesn't start workflows for pull requests opened by GitHub Actions. That is fine, because it only brings back the merge commit that was already tested. Then update your local `staging`:
 
 ```sh
 git switch staging

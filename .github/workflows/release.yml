@@ -64,7 +64,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
-          version=$(python3 -c "import plistlib; print(plistlib.load(open('Resources/Info.plist', 'rb'))['CFBundleShortVersionString'])")
+          version=$(python3 -c "import plistlib; print(plistlib.load(open('Resources/Info.plist', 'rb')).get('CFBundleShortVersionString', ''))")
           if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
             echo "::error::Invalid CFBundleShortVersionString: $version"
             exit 1
@@ -104,8 +104,11 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      # gh is given --repo, but run it inside a checkout so it never depends on a local repository being absent
+      # gh is given --repo, but run it inside a checkout so it never depends on a local repository being absent.
+      # Check out the merge commit: the pull request's merge ref may be gone once it is merged.
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
       - name: Open a main → staging sync pull request
         env:
           GH_TOKEN: ${{ github.token }}
