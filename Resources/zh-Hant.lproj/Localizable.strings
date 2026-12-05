@@ -1,0 +1,42 @@
+/* KeepAwake: Traditional Chinese. Keys and placeholders must match en.lproj */
+
+"status.off" = "防止睡眠：關閉";
+"status.onIndefinitely" = "防止睡眠：開啟（無限期）";
+"status.onUntilToday" = "防止睡眠：開啟（直到 %@）";
+"status.onUntilTomorrow" = "防止睡眠：開啟（直到明天 %@）";
+"status.onUntilDate" = "防止睡眠：開啟（直到 %1$ld月%2$ld日 %3$@）";
+"toolTip.hint" = "按一下：開啟/關閉，按右鍵：選單";
+"menu.turnOff" = "關閉";
+"menu.keepOnIndefinitely" = "保持無限期開啟";
+"menu.turnOnIndefinitely" = "無限期開啟";
+"menu.turnOnFor" = "開啟一段時間";
+"menu.duration.minutes" = "%ld 分鐘";
+"menu.duration.oneHour" = "1 小時";
+"menu.duration.hours" = "%ld 小時";
+"menu.launchAtLogin" = "登入時打開";
+"menu.launchAtLoginNeedsApproval" = "登入時打開（等待核准，按一下以取消）";
+"menu.quit" = "結束";
+"menu.updateAvailable" = "有新版本 %@ 可用⋯";
+"menu.checkForUpdates" = "檢查更新項目⋯";
+"menu.checkForUpdatesAutomatically" = "自動檢查更新項目";
+"alert.startFailed.title" = "無法開啟防止睡眠";
+"alert.loginItemApproval.title" = "需要核准";
+"alert.loginItemApproval.message" = "請在「系統設定」>「一般」>「登入項目」（macOS 15 以上為「登入項目與延伸功能」）中允許 KeepAwake。";
+"alert.loginItemFailed.title" = "無法更改「登入時打開」";
+"alert.updateAvailable.title" = "KeepAwake %@ 現已推出";
+"alert.updateAvailable.message" = "你的版本為 %@。打開版本頁面以下載新版本。";
+"alert.viewRelease" = "檢視版本";
+"alert.later" = "稍後";
+"alert.upToDate.title" = "已是最新版本";
+"alert.upToDate.message" = "KeepAwake %@ 是最新版本。";
+"alert.updateCheckFailed.title" = "無法檢查更新項目";
+"alert.updateCheckFailed.message" = "請檢查網際網路連線，或稍後再試一次。";
+"alert.updateCheckRateLimited.message" = "GitHub 暫時限制了要求。請在 %@ 之後再試一次。";
+"alert.unreadableRelease.message" = "GitHub 上的最新版本沒有此 App 能辨識的版本號碼。請稍後再試一次。";
+
+"menu.language" = "語言";
+"menu.language.sameAsSystem" = "與系統相同";
+"alert.restartForLanguage.title" = "要重新啟動 KeepAwake 以更改語言嗎？";
+"alert.restartForLanguage.message" = "KeepAwake 重新啟動後將使用新語言。";
+"alert.restartForLanguage.whileOn.message" = "KeepAwake 重新啟動後將使用新語言。重新啟動會關閉防止睡眠。";
+"alert.restartNow" = "立即重新啟動";

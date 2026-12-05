@@ -2,79 +2,142 @@ import Foundation
 
 /// Every piece of user-facing text in the app.
 ///
-/// Kept in one place so it can be localized later by swapping these for
-/// `String(localized:)` lookups. Each entry is a complete phrase with
-/// placeholders; never build a sentence by concatenating entries, because
-/// word order differs between languages.
+/// The text itself lives in `Resources/<language>.lproj/Localizable.strings`; English (`en`)
+/// is the source. Each entry is a complete phrase with placeholders; never build a sentence by
+/// concatenating entries, because word order differs between languages.
 public enum Strings {
     // MARK: Status (menu header and tooltip)
 
-    public static let statusOff = "Sleep prevention: Off"
-    public static let statusOnIndefinitely = "Sleep prevention: On (indefinitely)"
+    public static var statusOff: String { text("status.off") }
+    public static var statusOnIndefinitely: String { text("status.onIndefinitely") }
     public static func statusOnUntilToday(time: String) -> String {
-        "Sleep prevention: On (until \(time))"
+        format("status.onUntilToday", time)
     }
     public static func statusOnUntilTomorrow(time: String) -> String {
-        "Sleep prevention: On (until tomorrow \(time))"
+        format("status.onUntilTomorrow", time)
     }
     public static func statusOnUntilDate(month: Int, day: Int, time: String) -> String {
-        "Sleep prevention: On (until \(month)/\(day) \(time))"
+        format("status.onUntilDate", month, day, time)
     }
 
-    public static let toolTipHint = "Click: turn on/off  Right-click: menu"
+    public static var toolTipHint: String { text("toolTip.hint") }
 
     // MARK: Menu
 
-    public static let menuTurnOff = "Turn Off"
-    public static let menuKeepOnIndefinitely = "Keep On Indefinitely"
-    public static let menuTurnOnIndefinitely = "Turn On Indefinitely"
-    public static let menuTurnOnFor = "Turn On For"
+    public static var menuTurnOff: String { text("menu.turnOff") }
+    public static var menuKeepOnIndefinitely: String { text("menu.keepOnIndefinitely") }
+    public static var menuTurnOnIndefinitely: String { text("menu.turnOnIndefinitely") }
+    public static var menuTurnOnFor: String { text("menu.turnOnFor") }
     public static func menuDuration(minutes: Int) -> String {
         switch minutes {
-        case ..<60: return "\(minutes) Minutes"
-        case 60: return "1 Hour"
-        default: return "\(minutes / 60) Hours"
+        case ..<60: return format("menu.duration.minutes", minutes)
+        case 60: return text("menu.duration.oneHour")
+        default: return format("menu.duration.hours", minutes / 60)
         }
     }
-    public static let menuLaunchAtLogin = "Launch at Login"
-    public static let menuLaunchAtLoginNeedsApproval = "Launch at Login (Needs Approval, Click to Cancel)"
-    public static let menuQuit = "Quit"
+    public static var menuLaunchAtLogin: String { text("menu.launchAtLogin") }
+    public static var menuLaunchAtLoginNeedsApproval: String { text("menu.launchAtLoginNeedsApproval") }
+    public static var menuQuit: String { text("menu.quit") }
     public static func menuUpdateAvailable(version: String) -> String {
-        "Update Available: Version \(version)…"
+        format("menu.updateAvailable", version)
     }
-    public static let menuCheckForUpdates = "Check for Updates…"
-    public static let menuCheckForUpdatesAutomatically = "Check for Updates Automatically"
+    public static var menuCheckForUpdates: String { text("menu.checkForUpdates") }
+    public static var menuCheckForUpdatesAutomatically: String { text("menu.checkForUpdatesAutomatically") }
+    public static var menuLanguage: String { text("menu.language") }
+    public static var menuLanguageSameAsSystem: String { text("menu.language.sameAsSystem") }
 
     // MARK: Alerts
 
-    public static let alertStartFailedTitle = "Couldn't Turn On Sleep Prevention"
-    public static let alertLoginItemApprovalTitle = "Approval Needed"
-    public static let alertLoginItemApprovalMessage =
-        "Allow KeepAwake in System Settings > General > Login Items."
-    public static let alertLoginItemFailedTitle = "Couldn't Change Launch at Login"
+    public static var alertStartFailedTitle: String { text("alert.startFailed.title") }
+    public static var alertLoginItemApprovalTitle: String { text("alert.loginItemApproval.title") }
+    public static var alertLoginItemApprovalMessage: String { text("alert.loginItemApproval.message") }
+    public static var alertLoginItemFailedTitle: String { text("alert.loginItemFailed.title") }
     public static func alertUpdateAvailableTitle(version: String) -> String {
-        "KeepAwake \(version) Is Available"
+        format("alert.updateAvailable.title", version)
     }
     public static func alertUpdateAvailableMessage(currentVersion: String) -> String {
-        "You have version \(currentVersion). Open the release page to download the new version."
+        format("alert.updateAvailable.message", currentVersion)
     }
-    public static let alertViewRelease = "View Release"
-    public static let alertLater = "Later"
-    public static let alertUpToDateTitle = "You're Up to Date"
+    public static var alertViewRelease: String { text("alert.viewRelease") }
+    public static var alertLater: String { text("alert.later") }
+    public static var alertUpToDateTitle: String { text("alert.upToDate.title") }
     public static func alertUpToDateMessage(version: String) -> String {
-        "KeepAwake \(version) is the latest version."
+        format("alert.upToDate.message", version)
     }
-    public static let alertUpdateCheckFailedTitle = "Couldn't Check for Updates"
-    public static let alertUpdateCheckFailedMessage = "Check your internet connection, or try again later."
+    public static var alertUpdateCheckFailedTitle: String { text("alert.updateCheckFailed.title") }
+    public static var alertUpdateCheckFailedMessage: String { text("alert.updateCheckFailed.message") }
     public static func alertUpdateCheckRateLimitedMessage(retryTime: String) -> String {
-        "GitHub is limiting requests for now. Try again after \(retryTime)."
+        format("alert.updateCheckRateLimited.message", retryTime)
     }
-    public static let alertUnreadableReleaseMessage = "The latest release on GitHub doesn't have a version number this app can read. Try again later."
+    public static var alertUnreadableReleaseMessage: String { text("alert.unreadableRelease.message") }
+    public static var alertRestartForLanguageTitle: String { text("alert.restartForLanguage.title") }
+    public static var alertRestartForLanguageMessage: String { text("alert.restartForLanguage.message") }
+    public static var alertRestartForLanguageWhileOnMessage: String { text("alert.restartForLanguage.whileOn.message") }
+    public static var alertRestartNow: String { text("alert.restartNow") }
+
+    // MARK: Not translated
+
+    /// A technical detail shown under an alert; the same in every language
     public static func ioKitError(code: Int32) -> String {
         String(format: "IOKit error: 0x%08x", code)
     }
-
-    // MARK: Accessibility
-
+    /// The app's name
     public static let statusItemAccessibilityDescription = "KeepAwake"
+    /// A language's name in that language, such as 日本語 for `ja`, so anyone can find their own
+    public static func languageName(_ code: String) -> String {
+        let locale = Locale(identifier: code)
+        guard let name = locale.localizedString(forIdentifier: code) else { return code }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
+    // MARK: - Lookup
+
+    /// Holds the `<language>.lproj` folders: the app bundle, or (in debug builds run without one,
+    /// such as `swift run` and the tests) the source tree's `Resources` folder. A release build
+    /// without an app bundle has no text and shows the keys.
+    static let resources: Bundle? = {
+        if Bundle.main.url(forResource: "en", withExtension: "lproj") != nil { return .main }
+        #if DEBUG
+        let sources = URL(fileURLWithPath: #filePath)   // Sources/KeepAwakeCore/Strings.swift
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        return Bundle(url: sources.appendingPathComponent("Resources"))
+        #else
+        return nil
+        #endif
+    }()
+
+    /// The languages with a translation, such as `en` and `ja`
+    public static var languages: [String] {
+        (resources?.localizations ?? []).filter { $0 != "Base" }.sorted()
+    }
+
+    /// The text of one language, by key; empty if there is no such translation
+    static func table(_ language: String) -> [String: String] {
+        guard let url = resources?.url(forResource: "Localizable", withExtension: "strings",
+                                       subdirectory: nil, localization: language),
+              let table = NSDictionary(contentsOf: url) as? [String: String]
+        else { return [:] }
+        return table
+    }
+
+    private static let english = table("en")
+    /// The app follows the Mac's language settings. Without an app bundle the text is always
+    /// English, so the tests don't depend on the language of the Mac they run on.
+    public static let language: String = {
+        guard resources === Bundle.main, let language = Bundle.main.preferredLocalizations.first
+        else { return "en" }
+        return language
+    }()
+    private static let current = language == "en" ? english : table(language)
+    /// Numbers in the text are written the way the text's language writes them
+    private static let locale = Locale(identifier: language)
+
+    /// A missing translation falls back to English, and a missing key shows the key
+    static func text(_ key: String) -> String {
+        current[key] ?? english[key] ?? key
+    }
+
+    private static func format(_ key: String, _ arguments: CVarArg...) -> String {
+        String(format: text(key), locale: locale, arguments: arguments)
+    }
 }

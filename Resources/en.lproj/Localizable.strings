@@ -1,0 +1,58 @@
+/* KeepAwake user-facing text (English, the source language).
+   Every other <language>.lproj/Localizable.strings must have exactly these keys,
+   with the same placeholders. Use positional placeholders (%1$@, %2$ld) when a
+   translation needs a different word order. */
+
+/* Status: menu header and tooltip. %@ is a time such as 14:30 */
+"status.off" = "Sleep prevention: Off";
+"status.onIndefinitely" = "Sleep prevention: On (indefinitely)";
+"status.onUntilToday" = "Sleep prevention: On (until %@)";
+"status.onUntilTomorrow" = "Sleep prevention: On (until tomorrow %@)";
+/* %1$ld month, %2$ld day, %3$@ time */
+"status.onUntilDate" = "Sleep prevention: On (until %1$ld/%2$ld %3$@)";
+"toolTip.hint" = "Click: turn on/off  Right-click: menu";
+
+/* Menu */
+"menu.turnOff" = "Turn Off";
+"menu.keepOnIndefinitely" = "Keep On Indefinitely";
+"menu.turnOnIndefinitely" = "Turn On Indefinitely";
+"menu.turnOnFor" = "Turn On For";
+/* Durations in the Turn On For submenu: always fewer than 60 minutes, or 2 or more hours */
+"menu.duration.minutes" = "%ld Minutes";
+"menu.duration.oneHour" = "1 Hour";
+"menu.duration.hours" = "%ld Hours";
+"menu.launchAtLogin" = "Launch at Login";
+"menu.launchAtLoginNeedsApproval" = "Launch at Login (Needs Approval, Click to Cancel)";
+"menu.quit" = "Quit";
+/* %@ is a version such as 1.2.0 */
+"menu.updateAvailable" = "Update Available: Version %@…";
+"menu.checkForUpdates" = "Check for Updates…";
+"menu.checkForUpdatesAutomatically" = "Check for Updates Automatically";
+
+/* Alerts */
+"alert.startFailed.title" = "Couldn't Turn On Sleep Prevention";
+"alert.loginItemApproval.title" = "Approval Needed";
+"alert.loginItemApproval.message" = "Allow KeepAwake in System Settings > General > Login Items (Login Items & Extensions on macOS 15 and later).";
+"alert.loginItemFailed.title" = "Couldn't Change Launch at Login";
+/* %@ is the new version */
+"alert.updateAvailable.title" = "KeepAwake %@ Is Available";
+/* %@ is the running version */
+"alert.updateAvailable.message" = "You have version %@. Open the release page to download the new version.";
+"alert.viewRelease" = "View Release";
+"alert.later" = "Later";
+"alert.upToDate.title" = "You're Up to Date";
+/* %@ is the running version */
+"alert.upToDate.message" = "KeepAwake %@ is the latest version.";
+"alert.updateCheckFailed.title" = "Couldn't Check for Updates";
+"alert.updateCheckFailed.message" = "Check your internet connection, or try again later.";
+/* %@ is a time such as 14:30 */
+"alert.updateCheckRateLimited.message" = "GitHub is limiting requests for now. Try again after %@.";
+"alert.unreadableRelease.message" = "The latest release on GitHub doesn't have a version number this app can read. Try again later.";
+
+/* Language menu. The languages themselves are listed by their own names */
+"menu.language" = "Language";
+"menu.language.sameAsSystem" = "Same as System";
+"alert.restartForLanguage.title" = "Restart KeepAwake to Change the Language?";
+"alert.restartForLanguage.message" = "The new language is used after KeepAwake restarts.";
+"alert.restartForLanguage.whileOn.message" = "The new language is used after KeepAwake restarts. Restarting turns sleep prevention off.";
+"alert.restartNow" = "Restart Now";

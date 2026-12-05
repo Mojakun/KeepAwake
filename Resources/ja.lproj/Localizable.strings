@@ -1,0 +1,44 @@
+/* KeepAwake: Japanese. Keys and placeholders must match en.lproj */
+
+"status.off" = "スリープ防止：オフ";
+"status.onIndefinitely" = "スリープ防止：オン（無期限）";
+"status.onUntilToday" = "スリープ防止：オン（%@ まで）";
+"status.onUntilTomorrow" = "スリープ防止：オン（明日 %@ まで）";
+"status.onUntilDate" = "スリープ防止：オン（%1$ld月%2$ld日 %3$@ まで）";
+"toolTip.hint" = "クリック：オン/オフ、右クリック：メニュー";
+
+"menu.turnOff" = "オフにする";
+"menu.keepOnIndefinitely" = "無期限でオンのままにする";
+"menu.turnOnIndefinitely" = "無期限でオンにする";
+"menu.turnOnFor" = "時間を指定してオンにする";
+"menu.duration.minutes" = "%ld分";
+"menu.duration.oneHour" = "1時間";
+"menu.duration.hours" = "%ld時間";
+"menu.launchAtLogin" = "ログイン時に起動";
+"menu.launchAtLoginNeedsApproval" = "ログイン時に起動（承認待ち・クリックで解除）";
+"menu.quit" = "終了";
+"menu.updateAvailable" = "新しいバージョン %@ があります…";
+"menu.checkForUpdates" = "アップデートを確認…";
+"menu.checkForUpdatesAutomatically" = "アップデートを自動的に確認";
+
+"alert.startFailed.title" = "スリープ防止をオンにできませんでした";
+"alert.loginItemApproval.title" = "承認が必要です";
+"alert.loginItemApproval.message" = "システム設定 > 一般 > ログイン項目（macOS 15 以降は「ログイン項目と機能拡張」）で KeepAwake を許可してください。";
+"alert.loginItemFailed.title" = "「ログイン時に起動」を変更できませんでした";
+"alert.updateAvailable.title" = "KeepAwake %@ が利用可能です";
+"alert.updateAvailable.message" = "お使いのバージョンは %@ です。リリースページを開いて新しいバージョンをダウンロードしてください。";
+"alert.viewRelease" = "リリースページを開く";
+"alert.later" = "後で";
+"alert.upToDate.title" = "最新の状態です";
+"alert.upToDate.message" = "KeepAwake %@ は最新バージョンです。";
+"alert.updateCheckFailed.title" = "アップデートを確認できませんでした";
+"alert.updateCheckFailed.message" = "インターネット接続を確認するか、しばらくしてからもう一度お試しください。";
+"alert.updateCheckRateLimited.message" = "GitHub へのリクエストが一時的に制限されています。%@ 以降にもう一度お試しください。";
+"alert.unreadableRelease.message" = "GitHub の最新リリースに、このアプリが読み取れるバージョン番号がありません。しばらくしてからもう一度お試しください。";
+
+"menu.language" = "言語";
+"menu.language.sameAsSystem" = "システムと同じ";
+"alert.restartForLanguage.title" = "言語を変更するために KeepAwake を再起動しますか？";
+"alert.restartForLanguage.message" = "新しい言語は KeepAwake の再起動後に使われます。";
+"alert.restartForLanguage.whileOn.message" = "新しい言語は KeepAwake の再起動後に使われます。再起動するとスリープ防止はオフになります。";
+"alert.restartNow" = "今すぐ再起動";

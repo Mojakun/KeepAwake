@@ -1,0 +1,42 @@
+/* KeepAwake: Korean. Keys and placeholders must match en.lproj */
+
+"status.off" = "잠자기 방지: 끔";
+"status.onIndefinitely" = "잠자기 방지: 켬(무기한)";
+"status.onUntilToday" = "잠자기 방지: 켬(%@까지)";
+"status.onUntilTomorrow" = "잠자기 방지: 켬(내일 %@까지)";
+"status.onUntilDate" = "잠자기 방지: 켬(%1$ld월 %2$ld일 %3$@까지)";
+"toolTip.hint" = "클릭: 켜기/끄기, 오른쪽 클릭: 메뉴";
+"menu.turnOff" = "끄기";
+"menu.keepOnIndefinitely" = "무기한 켜 두기";
+"menu.turnOnIndefinitely" = "무기한 켜기";
+"menu.turnOnFor" = "일정 시간 동안 켜기";
+"menu.duration.minutes" = "%ld분";
+"menu.duration.oneHour" = "1시간";
+"menu.duration.hours" = "%ld시간";
+"menu.launchAtLogin" = "로그인 시 열기";
+"menu.launchAtLoginNeedsApproval" = "로그인 시 열기(승인 대기 중, 클릭하여 취소)";
+"menu.quit" = "종료";
+"menu.updateAvailable" = "새 버전 %@ 사용 가능…";
+"menu.checkForUpdates" = "업데이트 확인…";
+"menu.checkForUpdatesAutomatically" = "자동으로 업데이트 확인";
+"alert.startFailed.title" = "잠자기 방지를 켤 수 없음";
+"alert.loginItemApproval.title" = "승인 필요";
+"alert.loginItemApproval.message" = "시스템 설정 > 일반 > 로그인 항목(macOS 15 이상에서는 '로그인 항목 및 확장 프로그램')에서 KeepAwake를 허용하십시오.";
+"alert.loginItemFailed.title" = "'로그인 시 열기'를 변경할 수 없음";
+"alert.updateAvailable.title" = "KeepAwake %@ 사용 가능";
+"alert.updateAvailable.message" = "현재 버전은 %@입니다. 릴리스 페이지를 열어 새 버전을 다운로드하십시오.";
+"alert.viewRelease" = "릴리스 보기";
+"alert.later" = "나중에";
+"alert.upToDate.title" = "최신 버전 사용 중";
+"alert.upToDate.message" = "KeepAwake %@은(는) 최신 버전입니다.";
+"alert.updateCheckFailed.title" = "업데이트를 확인할 수 없음";
+"alert.updateCheckFailed.message" = "인터넷 연결을 확인하거나 나중에 다시 시도하십시오.";
+"alert.updateCheckRateLimited.message" = "GitHub에서 요청을 일시적으로 제한하고 있습니다. %@ 이후에 다시 시도하십시오.";
+"alert.unreadableRelease.message" = "GitHub의 최신 릴리스에 이 앱이 읽을 수 있는 버전 번호가 없습니다. 나중에 다시 시도하십시오.";
+
+"menu.language" = "언어";
+"menu.language.sameAsSystem" = "시스템과 동일";
+"alert.restartForLanguage.title" = "언어를 변경하기 위해 KeepAwake를 재시동하겠습니까?";
+"alert.restartForLanguage.message" = "KeepAwake를 재시동하면 새 언어가 사용됩니다.";
+"alert.restartForLanguage.whileOn.message" = "KeepAwake를 재시동하면 새 언어가 사용됩니다. 재시동하면 잠자기 방지가 꺼집니다.";
+"alert.restartNow" = "지금 재시동";
