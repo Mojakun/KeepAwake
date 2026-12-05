@@ -73,7 +73,7 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 
 The app follows the language set in macOS, or the one chosen under **Language** in its menu (it restarts to switch). Choosing **Same as System** goes back to following macOS. Its text lives in `Resources/<language>.lproj/Localizable.strings`; English (`Resources/en.lproj`) is the source, and anything not translated falls back to it. The code reads the text only through `Sources/KeepAwakeCore/Strings.swift`, where each entry is a complete phrase with placeholders.
 
-To add a language, copy `Resources/en.lproj` to `Resources/<language>.lproj` and translate the values. `swift test` checks that every translation has the same keys and placeholders as English. Debug builds without an app bundle (`swift run`, the tests) are always in English, read from `Resources/en.lproj`. Build the app with `scripts/build.sh` to see it in other languages.
+To add a language, copy `Resources/en.lproj` to `Resources/<language>.lproj` and translate the values. `swift test` checks that every translation has the same keys and placeholders as English. Also add the install steps in that language to `.github/release-header.md` (a `<details>` section and the list at the top), which `swift test` checks too. Debug builds without an app bundle (`swift run`, the tests) are always in English, read from `Resources/en.lproj`. Build the app with `scripts/build.sh` to see it in other languages.
 
 ## Translations of this README
 
