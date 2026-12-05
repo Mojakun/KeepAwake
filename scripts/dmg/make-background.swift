@@ -1,5 +1,5 @@
-// Draws the DMG window background: an arrow from the app (left) to Applications (right)
-// and a one-line instruction. Writes background.png and background@2x.png (Retina).
+// Draws the DMG window background: an arrow from the app (left) to Applications (right).
+// No words, so it needs no translation. Writes background.png and background@2x.png (Retina).
 // Usage: swift scripts/dmg/make-background.swift <output directory>
 // The sizes and positions must match scripts/dmg/settings.py.
 import AppKit
@@ -27,16 +27,6 @@ func draw() {
     arrow.line(to: NSPoint(x: end - 18, y: y - 16))
     NSColor(calibratedWhite: 0.55, alpha: 1).setStroke()
     arrow.stroke()
-
-    let text = "Drag KeepAwake onto Applications" as NSString
-    let style = NSMutableParagraphStyle()
-    style.alignment = .center
-    let attributes: [NSAttributedString.Key: Any] = [
-        .font: NSFont.systemFont(ofSize: 15, weight: .medium),
-        .foregroundColor: NSColor(calibratedWhite: 0.35, alpha: 1),
-        .paragraphStyle: style,
-    ]
-    text.draw(in: NSRect(x: 0, y: 50, width: width, height: 24), withAttributes: attributes)
 }
 
 for scale in [1.0, 2.0] {

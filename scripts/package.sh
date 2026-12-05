@@ -2,6 +2,7 @@
 # Build the release KeepAwake.dmg (universal: Intel and Apple silicon, ad-hoc signed).
 # Opening it shows KeepAwake.app, an arrow and an Applications link, so it can be installed by dragging.
 # Output: build/KeepAwake.dmg
+# Needs Python 3.11 or later and macOS 14 or later for dmgbuild (installed offline from scripts/dmg/wheels)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,19 +31,24 @@ codesign --verify --strict "$APP"
 
 # The DMG window shows the app on the left, an arrow, and Applications on the right
 # (layout in scripts/dmg/settings.py, background drawn by scripts/dmg/make-background.swift)
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'; then
+  echo "package.sh needs Python 3.11 or later for dmgbuild (python3 is $(python3 --version 2>&1))" >&2
+  exit 1
+fi
+if [ "$(sw_vers -productVersion | cut -d. -f1)" -lt 14 ]; then
+  echo "package.sh needs macOS 14 or later for dmgbuild" >&2
+  exit 1
+fi
 VENV=build/dmgbuild-venv
 python3 -m venv "$VENV"
-"$VENV/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary :all: \
-  -r scripts/dmg/requirements.txt
+# From the wheels in the repository, so a release never depends on PyPI being reachable
+"$VENV/bin/pip" install --quiet --disable-pip-version-check --no-index --find-links scripts/dmg/wheels \
+  --require-hashes --only-binary :all: -r scripts/dmg/requirements.txt
 mkdir -p build/dmg-background
 swift scripts/dmg/make-background.swift build/dmg-background
-# hdiutil sometimes fails with "Resource busy" while something (e.g. Spotlight) holds the files, so retry
-for i in {1..5}; do
-  "$VENV/bin/dmgbuild" -s scripts/dmg/settings.py -D app="$APP" \
-    -D background=build/dmg-background/background.png KeepAwake build/KeepAwake.dmg && break
-  if [ "$i" = 5 ]; then exit 1; fi
-  sleep 3
-done
+# dmgbuild retries detaching the image itself when the disk is busy
+"$VENV/bin/dmgbuild" -s scripts/dmg/settings.py -D app="$APP" \
+  -D background=build/dmg-background/background.png KeepAwake build/KeepAwake.dmg
 
 echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/KeepAwake")"
 echo "Created: build/KeepAwake.dmg"
