@@ -12,7 +12,10 @@ files = [app]
 symlinks = {"Applications": "/Applications"}
 
 background = defines["background"]  # noqa: F821; background@2x.png next to it is picked up for Retina
-window_rect = ((200, 120), (600, 360))
+# The height includes the title bar (about 28 points) on top of the 360-point background.
+# Finder may also show its path bar at the bottom if the user turned it on. The icons sit a
+# little above the middle so that each icon together with its label looks centered.
+window_rect = ((200, 120), (600, 388))
 default_view = "icon-view"
 show_status_bar = False
 show_tab_view = False
@@ -23,6 +26,6 @@ icon_size = 96
 text_size = 13
 # Centers of the icons, from the top left of the window
 icon_locations = {
-    app_name: (160, 170),
-    "Applications": (440, 170),
+    app_name: (160, 150),
+    "Applications": (440, 150),
 }

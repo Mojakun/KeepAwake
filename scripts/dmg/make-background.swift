@@ -5,7 +5,7 @@
 import AppKit
 
 let width = 600.0, height = 360.0
-let iconY = 170.0                       // icon centers, from the top
+let iconY = 150.0                       // icon centers, from the top; the label below makes icon + label look centered
 let appX = 160.0, applicationsX = 440.0
 let output = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : ".")
 
