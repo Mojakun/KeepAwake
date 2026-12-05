@@ -6,6 +6,11 @@ on:
   pull_request:
   # Called by release.yml to test the merge commit before releasing it
   workflow_call:
+    inputs:
+      upload-dmg:
+        description: Upload the DMG as an artifact for the release job
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,3 +35,14 @@ jobs:
           ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
       - run: swift --version
       - run: swift test
+      - name: Check that the release DMG builds
+        run: ./scripts/package.sh
+      - name: Upload the DMG for the release job
+        if: inputs.upload-dmg
+        uses: actions/upload-artifact@v7
+        with:
+          name: KeepAwake-dmg
+          path: build/KeepAwake.dmg
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
