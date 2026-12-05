@@ -5,12 +5,14 @@ import KeepAwakeSystem
 public final class StatusBarController: NSObject {
     private let session: AwakeSession
     private let updateChecker: UpdateChecker?
+    private let languageSetting: LanguageSetting?
     private var isCheckingManually = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    public init(session: AwakeSession, updateChecker: UpdateChecker? = nil) {
+    public init(session: AwakeSession, updateChecker: UpdateChecker? = nil, languageSetting: LanguageSetting? = nil) {
         self.session = session
         self.updateChecker = updateChecker
+        self.languageSetting = languageSetting
         super.init()
         if let button = statusItem.button {
             button.target = self
@@ -57,6 +59,13 @@ public final class StatusBarController: NSObject {
                                         update: updateChecker.map {
                                             UpdateMenuState(availableVersion: $0.availableUpdate?.version.description,
                                                             checksAutomatically: $0.checksAutomatically)
+                                        },
+                                        language: languageSetting.map { setting in
+                                            // A choice such as en-GB (from System Settings) shows as English
+                                            LanguageMenuState(available: Strings.languages,
+                                                              chosen: setting.chosen.flatMap {
+                                                                  LanguageSetting.match([$0], in: Strings.languages)
+                                                              })
                                         })
         statusItem.menu = makeMenu(entries)
         statusItem.button?.performClick(nil)
@@ -109,6 +118,7 @@ public final class StatusBarController: NSObject {
             if let page = updateChecker?.availableUpdate?.pageURL { NSWorkspace.shared.open(page) }
         case .checkForUpdates: checkForUpdates()
         case .toggleAutomaticUpdateChecks: updateChecker?.checksAutomatically.toggle()
+        case .chooseLanguage(let language): chooseLanguage(language)
         case .quit: NSApp.terminate(nil)
         }
     }
@@ -119,6 +129,25 @@ public final class StatusBarController: NSObject {
         } catch {
             Alert.show(Strings.alertStartFailedTitle, error.localizedDescription)
         }
+    }
+
+    private func chooseLanguage(_ language: String?) {
+        guard let setting = languageSetting else { return }
+        setting.choose(language)
+        // Only ask to restart if the text would actually change
+        let next = language ?? LanguageSetting.match(Self.systemLanguages, in: Strings.languages) ?? "en"
+        guard next != Strings.language else { return }
+        let message = session.isActive ? Strings.alertRestartForLanguageWhileOnMessage
+                                       : Strings.alertRestartForLanguageMessage
+        if Alert.ask(Strings.alertRestartForLanguageTitle, message,
+                     confirm: Strings.alertRestartNow, cancel: Strings.alertLater) {
+            Relaunch.now()
+        }
+    }
+
+    /// The Mac's language list, without this app's own choice
+    private static var systemLanguages: [String] {
+        UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String] ?? []
     }
 
     private func checkForUpdates() {

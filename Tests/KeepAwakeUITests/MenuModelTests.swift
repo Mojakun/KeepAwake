@@ -98,4 +98,43 @@ private func loginEntry(_ entries: [MenuEntry]) -> MenuEntry? {
                                   update: UpdateMenuState(availableVersion: nil, checksAutomatically: true))
         #expect(Array(actions(e).suffix(4)) == [.toggleLoginItem, .checkForUpdates, .toggleAutomaticUpdateChecks, .quit])
     }
+
+    // MARK: Language
+
+    private func languageMenu(_ chosen: String?) -> [MenuEntry]? {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  language: LanguageMenuState(available: ["en", "ja"], chosen: chosen))
+        for entry in e { if case let .submenu("Language", children) = entry { return children } }
+        return nil
+    }
+
+    @Test func noLanguageMenuWithoutASetting() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled)
+        #expect(!e.contains { if case .submenu("Language", _) = $0 { true } else { false } })
+    }
+
+    @Test func followingTheMacIsCheckedByDefault() {
+        #expect(languageMenu(nil) == [
+            .action("Same as System", .chooseLanguage(nil), check: .on),
+            .separator,
+            .action("English", .chooseLanguage("en")),
+            .action("日本語", .chooseLanguage("ja")),
+        ])
+    }
+
+    @Test func theChosenLanguageIsChecked() {
+        let menu = languageMenu("ja")
+        #expect(menu?.first == .action("Same as System", .chooseLanguage(nil), check: .off))
+        #expect(menu?.last == .action("日本語", .chooseLanguage("ja"), check: .on))
+    }
+
+    @Test func languageMenuSitsRightBeforeQuit() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  language: LanguageMenuState(available: ["en"], chosen: nil))
+        guard case .submenu("Language", _) = e[e.count - 3] else {
+            Issue.record("Language is not right before the Quit separator")
+            return
+        }
+        #expect(e.suffix(2) == [.separator, .action("Quit", .quit)])
+    }
 }

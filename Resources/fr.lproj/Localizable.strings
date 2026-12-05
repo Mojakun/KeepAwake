@@ -33,3 +33,10 @@
 "alert.updateCheckFailed.message" = "Vérifiez votre connexion à Internet ou réessayez plus tard.";
 "alert.updateCheckRateLimited.message" = "GitHub limite les requêtes pour le moment. Réessayez après %@.";
 "alert.unreadableRelease.message" = "La dernière version sur GitHub n’a pas de numéro de version que cette app sait lire. Réessayez plus tard.";
+
+"menu.language" = "Langue";
+"menu.language.sameAsSystem" = "Comme le système";
+"alert.restartForLanguage.title" = "Redémarrer KeepAwake pour changer de langue ?";
+"alert.restartForLanguage.message" = "La nouvelle langue sera utilisée après le redémarrage de KeepAwake.";
+"alert.restartForLanguage.whileOn.message" = "La nouvelle langue sera utilisée après le redémarrage de KeepAwake. Le redémarrage désactive l’empêchement de la veille.";
+"alert.restartNow" = "Redémarrer maintenant";

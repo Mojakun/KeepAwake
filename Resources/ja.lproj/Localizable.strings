@@ -35,3 +35,10 @@
 "alert.updateCheckFailed.message" = "インターネット接続を確認するか、しばらくしてからもう一度お試しください。";
 "alert.updateCheckRateLimited.message" = "GitHub へのリクエストが一時的に制限されています。%@ 以降にもう一度お試しください。";
 "alert.unreadableRelease.message" = "GitHub の最新リリースに、このアプリが読み取れるバージョン番号がありません。しばらくしてからもう一度お試しください。";
+
+"menu.language" = "言語";
+"menu.language.sameAsSystem" = "システムと同じ";
+"alert.restartForLanguage.title" = "言語を変更するために KeepAwake を再起動しますか？";
+"alert.restartForLanguage.message" = "新しい言語は KeepAwake の再起動後に使われます。";
+"alert.restartForLanguage.whileOn.message" = "新しい言語は KeepAwake の再起動後に使われます。再起動するとスリープ防止はオフになります。";
+"alert.restartNow" = "今すぐ再起動";

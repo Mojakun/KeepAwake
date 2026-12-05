@@ -48,3 +48,11 @@
 /* %@ is a time such as 14:30 */
 "alert.updateCheckRateLimited.message" = "GitHub is limiting requests for now. Try again after %@.";
 "alert.unreadableRelease.message" = "The latest release on GitHub doesn't have a version number this app can read. Try again later.";
+
+/* Language menu. The languages themselves are listed by their own names */
+"menu.language" = "Language";
+"menu.language.sameAsSystem" = "Same as System";
+"alert.restartForLanguage.title" = "Restart KeepAwake to Change the Language?";
+"alert.restartForLanguage.message" = "The new language is used after KeepAwake restarts.";
+"alert.restartForLanguage.whileOn.message" = "The new language is used after KeepAwake restarts. Restarting turns sleep prevention off.";
+"alert.restartNow" = "Restart Now";

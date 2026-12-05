@@ -33,3 +33,10 @@
 "alert.updateCheckFailed.message" = "请检查互联网连接，或稍后再试。";
 "alert.updateCheckRateLimited.message" = "GitHub 暂时限制了请求。请在 %@ 之后再试。";
 "alert.unreadableRelease.message" = "GitHub 上的最新发行版没有此应用能识别的版本号。请稍后再试。";
+
+"menu.language" = "语言";
+"menu.language.sameAsSystem" = "与系统相同";
+"alert.restartForLanguage.title" = "要重新启动 KeepAwake 以更改语言吗？";
+"alert.restartForLanguage.message" = "KeepAwake 重新启动后将使用新语言。";
+"alert.restartForLanguage.whileOn.message" = "KeepAwake 重新启动后将使用新语言。重新启动会关闭防睡眠。";
+"alert.restartNow" = "立即重新启动";

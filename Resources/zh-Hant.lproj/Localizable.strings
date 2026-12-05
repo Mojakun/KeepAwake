@@ -33,3 +33,10 @@
 "alert.updateCheckFailed.message" = "請檢查網際網路連線，或稍後再試一次。";
 "alert.updateCheckRateLimited.message" = "GitHub 暫時限制了要求。請在 %@ 之後再試一次。";
 "alert.unreadableRelease.message" = "GitHub 上的最新版本沒有此 App 能辨識的版本號碼。請稍後再試一次。";
+
+"menu.language" = "語言";
+"menu.language.sameAsSystem" = "與系統相同";
+"alert.restartForLanguage.title" = "要重新啟動 KeepAwake 以更改語言嗎？";
+"alert.restartForLanguage.message" = "KeepAwake 重新啟動後將使用新語言。";
+"alert.restartForLanguage.whileOn.message" = "KeepAwake 重新啟動後將使用新語言。重新啟動會關閉防止睡眠。";
+"alert.restartNow" = "立即重新啟動";

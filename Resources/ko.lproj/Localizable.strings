@@ -33,3 +33,10 @@
 "alert.updateCheckFailed.message" = "인터넷 연결을 확인하거나 나중에 다시 시도하십시오.";
 "alert.updateCheckRateLimited.message" = "GitHub에서 요청을 일시적으로 제한하고 있습니다. %@ 이후에 다시 시도하십시오.";
 "alert.unreadableRelease.message" = "GitHub의 최신 릴리스에 이 앱이 읽을 수 있는 버전 번호가 없습니다. 나중에 다시 시도하십시오.";
+
+"menu.language" = "언어";
+"menu.language.sameAsSystem" = "시스템과 동일";
+"alert.restartForLanguage.title" = "언어를 변경하기 위해 KeepAwake를 재시동하겠습니까?";
+"alert.restartForLanguage.message" = "KeepAwake를 재시동하면 새 언어가 사용됩니다.";
+"alert.restartForLanguage.whileOn.message" = "KeepAwake를 재시동하면 새 언어가 사용됩니다. 재시동하면 잠자기 방지가 꺼집니다.";
+"alert.restartNow" = "지금 재시동";

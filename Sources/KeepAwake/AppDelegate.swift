@@ -10,7 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         updateChecker = Self.makeUpdateChecker()
-        statusBar = StatusBarController(session: session, updateChecker: updateChecker)
+        // Only an app bundle can be relaunched in another language (not `swift run`)
+        let languageSetting = Bundle.main.bundleURL.pathExtension == "app"
+            ? LanguageSetting(store: UserDefaults.standard, appOnlyLanguages: Self.appOnlyLanguages) : nil
+        statusBar = StatusBarController(session: session, updateChecker: updateChecker,
+                                        languageSetting: languageSetting)
         updateChecker?.start()
         // Timers stop while the Mac is asleep
         NSWorkspace.shared.notificationCenter.addObserver(
@@ -39,6 +43,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         else { return nil }
         return UpdateChecker(currentVersion: version, fetcher: fetcher, scheduler: RunLoopScheduler(),
                              store: UserDefaults.standard)
+    }
+
+    /// AppleLanguages from this app's own defaults, without the system-wide list behind it
+    private static func appOnlyLanguages() -> [String]? {
+        guard let id = Bundle.main.bundleIdentifier else { return nil }
+        return UserDefaults.standard.persistentDomain(forName: id)?[LanguageSetting.appleLanguages] as? [String]
     }
 
     @objc private func clockChanged() {
