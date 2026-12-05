@@ -65,6 +65,7 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 | `scripts/build.sh` | Builds the .app and installs it |
 | `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
 | `scripts/package.sh` | Builds the universal release DMG (used by GitHub Actions); needs Python 3.11+ and macOS 14+ |
+| `scripts/icon/` | Draws the app icon (a white cup) at every size and puts it into the app as `AppIcon.icns` (`build-icns.sh`, used by both build scripts) |
 | `scripts/dmg/` | The DMG window: layout (`settings.py`), background with the arrow (`make-background.swift`), and dmgbuild with its pinned wheels |
 | `docs/readme` | Translations of this README |
 
