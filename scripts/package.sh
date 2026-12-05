@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-MIN_MACOS=13.0
+# Build for the minimum macOS the app declares (keep Package.swift's platforms in step with it)
+MIN_MACOS=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' Resources/Info.plist)
 APP=build/KeepAwake.app
 bins=()
 # Build each architecture separately and merge them with lipo; a single
@@ -18,6 +19,10 @@ done
 
 rm -rf build && mkdir -p "$APP/Contents/MacOS"
 lipo -create "${bins[@]}" -output "$APP/Contents/MacOS/KeepAwake"
+# The release must run on both Intel and Apple silicon
+for arch in arm64 x86_64; do
+  lipo "$APP/Contents/MacOS/KeepAwake" -verify_arch "$arch"
+done
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
