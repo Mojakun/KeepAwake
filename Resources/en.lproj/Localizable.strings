@@ -32,7 +32,7 @@
 /* Alerts */
 "alert.startFailed.title" = "Couldn't Turn On Sleep Prevention";
 "alert.loginItemApproval.title" = "Approval Needed";
-"alert.loginItemApproval.message" = "Allow KeepAwake in System Settings > General > Login Items.";
+"alert.loginItemApproval.message" = "Allow KeepAwake in System Settings > General > Login Items (Login Items & Extensions on macOS 15 and later).";
 "alert.loginItemFailed.title" = "Couldn't Change Launch at Login";
 /* %@ is the new version */
 "alert.updateAvailable.title" = "KeepAwake %@ Is Available";
