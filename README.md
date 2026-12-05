@@ -1,5 +1,7 @@
 # KeepAwake
 
+**English** | [日本語](docs/readme/README.ja.md) | [简体中文](docs/readme/README.zh-Hans.md) | [繁體中文](docs/readme/README.zh-Hant.md) | [한국어](docs/readme/README.ko.md) | [Español](docs/readme/README.es.md) | [Deutsch](docs/readme/README.de.md) | [Français](docs/readme/README.fr.md) | [Português (Brasil)](docs/readme/README.pt-BR.md) | [Italiano](docs/readme/README.it.md)
+
 A macOS menu bar app that keeps your Mac from going to sleep.
 
 - Click: turn sleep prevention on / off
@@ -62,10 +64,15 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 | `scripts/build.sh` | Builds the .app and installs it |
 | `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
 | `scripts/package.sh` | Builds the universal release DMG (used by GitHub Actions) |
+| `docs/readme` | Translations of this README |
 
 ## Localization
 
 The UI is in English for now. Every user-facing string lives in `Sources/KeepAwakeCore/Strings.swift` as a complete phrase with placeholders, so it can be switched to `String(localized:)` and translated without touching the rest of the code.
+
+## Translations of this README
+
+`docs/readme/README.<language>.md` translate the parts of this README for people using the app (what it does, download, updates); building and releasing stay in English. When those parts change here, update every translation in the same pull request. `swift test` checks that each README links to all the others and that their links work.
 
 ## License
 
