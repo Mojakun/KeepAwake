@@ -1,5 +1,6 @@
 # On a staging → main pull request:
-#   - while it is open: reject it unless it comes from staging (the version is checked by release-pr.yml)
+#   - while it is open: show a failing (not required) check unless it comes from staging; the version is
+#     checked by release-pr.yml. Required checks can't tell the source branch, so only merge staging into main
 #   - once merged: run the tests, then create the v<version> tag and GitHub Release with the DMG,
 #                  and open a main → staging sync pull request
 name: Release
