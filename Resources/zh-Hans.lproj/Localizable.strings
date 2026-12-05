@@ -1,0 +1,35 @@
+/* KeepAwake: Simplified Chinese. Keys and placeholders must match en.lproj */
+
+"status.off" = "防睡眠：关";
+"status.onIndefinitely" = "防睡眠：开（无限期）";
+"status.onUntilToday" = "防睡眠：开（直到 %@）";
+"status.onUntilTomorrow" = "防睡眠：开（直到明天 %@）";
+"status.onUntilDate" = "防睡眠：开（直到 %1$ld月%2$ld日 %3$@）";
+"toolTip.hint" = "点按：打开/关闭，右键点按：菜单";
+"menu.turnOff" = "关闭";
+"menu.keepOnIndefinitely" = "保持无限期打开";
+"menu.turnOnIndefinitely" = "无限期打开";
+"menu.turnOnFor" = "打开一段时间";
+"menu.duration.minutes" = "%ld 分钟";
+"menu.duration.oneHour" = "1 小时";
+"menu.duration.hours" = "%ld 小时";
+"menu.launchAtLogin" = "登录时打开";
+"menu.launchAtLoginNeedsApproval" = "登录时打开（等待批准，点按以取消）";
+"menu.quit" = "退出";
+"menu.updateAvailable" = "有新版本 %@ 可用…";
+"menu.checkForUpdates" = "检查更新…";
+"menu.checkForUpdatesAutomatically" = "自动检查更新";
+"alert.startFailed.title" = "无法打开防睡眠";
+"alert.loginItemApproval.title" = "需要批准";
+"alert.loginItemApproval.message" = "请在“系统设置”>“通用”>“登录项”（macOS 15 及更高版本为“登录项与扩展”）中允许 KeepAwake。";
+"alert.loginItemFailed.title" = "无法更改“登录时打开”";
+"alert.updateAvailable.title" = "KeepAwake %@ 现已推出";
+"alert.updateAvailable.message" = "你的版本为 %@。打开发行页面以下载新版本。";
+"alert.viewRelease" = "查看发行版";
+"alert.later" = "以后";
+"alert.upToDate.title" = "已是最新版本";
+"alert.upToDate.message" = "KeepAwake %@ 是最新版本。";
+"alert.updateCheckFailed.title" = "无法检查更新";
+"alert.updateCheckFailed.message" = "请检查互联网连接，或稍后再试。";
+"alert.updateCheckRateLimited.message" = "GitHub 暂时限制了请求。请在 %@ 之后再试。";
+"alert.unreadableRelease.message" = "GitHub 上的最新发行版没有此应用能识别的版本号。请稍后再试。";

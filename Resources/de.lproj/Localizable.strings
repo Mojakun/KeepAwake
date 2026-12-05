@@ -1,0 +1,35 @@
+/* KeepAwake: German. Keys and placeholders must match en.lproj */
+
+"status.off" = "Ruhezustand verhindern: Aus";
+"status.onIndefinitely" = "Ruhezustand verhindern: Ein (unbegrenzt)";
+"status.onUntilToday" = "Ruhezustand verhindern: Ein (bis %@)";
+"status.onUntilTomorrow" = "Ruhezustand verhindern: Ein (bis morgen %@)";
+"status.onUntilDate" = "Ruhezustand verhindern: Ein (bis %2$ld.%1$ld. %3$@)";
+"toolTip.hint" = "Klicken: ein/aus  Rechtsklick: Menü";
+"menu.turnOff" = "Ausschalten";
+"menu.keepOnIndefinitely" = "Unbegrenzt eingeschaltet lassen";
+"menu.turnOnIndefinitely" = "Unbegrenzt einschalten";
+"menu.turnOnFor" = "Einschalten für";
+"menu.duration.minutes" = "%ld Minuten";
+"menu.duration.oneHour" = "1 Stunde";
+"menu.duration.hours" = "%ld Stunden";
+"menu.launchAtLogin" = "Bei der Anmeldung öffnen";
+"menu.launchAtLoginNeedsApproval" = "Bei der Anmeldung öffnen (Genehmigung erforderlich, zum Abbrechen klicken)";
+"menu.quit" = "Beenden";
+"menu.updateAvailable" = "Update verfügbar: Version %@ …";
+"menu.checkForUpdates" = "Nach Updates suchen …";
+"menu.checkForUpdatesAutomatically" = "Automatisch nach Updates suchen";
+"alert.startFailed.title" = "Ruhezustand-Verhinderung konnte nicht eingeschaltet werden";
+"alert.loginItemApproval.title" = "Genehmigung erforderlich";
+"alert.loginItemApproval.message" = "Erlaube KeepAwake unter „Systemeinstellungen“ > „Allgemein“ > „Anmeldeobjekte“ (ab macOS 15 „Anmeldeobjekte & Erweiterungen“).";
+"alert.loginItemFailed.title" = "„Bei der Anmeldung öffnen“ konnte nicht geändert werden";
+"alert.updateAvailable.title" = "KeepAwake %@ ist verfügbar";
+"alert.updateAvailable.message" = "Du hast Version %@. Öffne die Versionsseite, um die neue Version zu laden.";
+"alert.viewRelease" = "Version anzeigen";
+"alert.later" = "Später";
+"alert.upToDate.title" = "Du bist auf dem neuesten Stand";
+"alert.upToDate.message" = "KeepAwake %@ ist die neueste Version.";
+"alert.updateCheckFailed.title" = "Suche nach Updates fehlgeschlagen";
+"alert.updateCheckFailed.message" = "Überprüfe deine Internetverbindung oder versuche es später erneut.";
+"alert.updateCheckRateLimited.message" = "GitHub begrenzt Anfragen gerade. Versuche es nach %@ erneut.";
+"alert.unreadableRelease.message" = "Die neueste Version auf GitHub hat keine Versionsnummer, die diese App lesen kann. Versuche es später erneut.";

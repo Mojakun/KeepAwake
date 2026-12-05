@@ -1,0 +1,35 @@
+/* KeepAwake: Spanish. Keys and placeholders must match en.lproj */
+
+"status.off" = "Prevención del reposo: desactivada";
+"status.onIndefinitely" = "Prevención del reposo: activada (indefinidamente)";
+"status.onUntilToday" = "Prevención del reposo: activada (hasta las %@)";
+"status.onUntilTomorrow" = "Prevención del reposo: activada (hasta mañana a las %@)";
+"status.onUntilDate" = "Prevención del reposo: activada (hasta el %2$ld/%1$ld a las %3$@)";
+"toolTip.hint" = "Clic: activar/desactivar  Clic derecho: menú";
+"menu.turnOff" = "Desactivar";
+"menu.keepOnIndefinitely" = "Mantener activado indefinidamente";
+"menu.turnOnIndefinitely" = "Activar indefinidamente";
+"menu.turnOnFor" = "Activar durante";
+"menu.duration.minutes" = "%ld minutos";
+"menu.duration.oneHour" = "1 hora";
+"menu.duration.hours" = "%ld horas";
+"menu.launchAtLogin" = "Abrir al iniciar sesión";
+"menu.launchAtLoginNeedsApproval" = "Abrir al iniciar sesión (requiere aprobación; haz clic para cancelar)";
+"menu.quit" = "Salir";
+"menu.updateAvailable" = "Actualización disponible: versión %@…";
+"menu.checkForUpdates" = "Buscar actualizaciones…";
+"menu.checkForUpdatesAutomatically" = "Buscar actualizaciones automáticamente";
+"alert.startFailed.title" = "No se ha podido activar la prevención del reposo";
+"alert.loginItemApproval.title" = "Se necesita aprobación";
+"alert.loginItemApproval.message" = "Permite KeepAwake en Ajustes del Sistema > General > Ítems de inicio (Ítems de inicio y extensiones en macOS 15 y posterior).";
+"alert.loginItemFailed.title" = "No se ha podido cambiar “Abrir al iniciar sesión”";
+"alert.updateAvailable.title" = "KeepAwake %@ está disponible";
+"alert.updateAvailable.message" = "Tienes la versión %@. Abre la página de la versión para descargar la nueva.";
+"alert.viewRelease" = "Ver versión";
+"alert.later" = "Más tarde";
+"alert.upToDate.title" = "Está actualizado";
+"alert.upToDate.message" = "KeepAwake %@ es la versión más reciente.";
+"alert.updateCheckFailed.title" = "No se han podido buscar actualizaciones";
+"alert.updateCheckFailed.message" = "Comprueba la conexión a Internet o vuelve a intentarlo más tarde.";
+"alert.updateCheckRateLimited.message" = "GitHub está limitando las solicitudes por ahora. Vuelve a intentarlo después de las %@.";
+"alert.unreadableRelease.message" = "La última versión en GitHub no tiene un número de versión que esta app pueda leer. Vuelve a intentarlo más tarde.";
