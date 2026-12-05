@@ -1,0 +1,23 @@
+name: Test
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # On pull requests use github.sha (the latest merge result); merge_commit_sha can be stale.
+          # Only after a merge (when called from release.yml) check out the actual merge commit.
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
+      - run: swift --version
+      - run: swift test
