@@ -110,8 +110,8 @@ jobs:
             # release-header.md is a template: fill in {repo} and {tag} so its first line links straight to
             # this release's DMG, and stop if a placeholder is left. --notes-file goes before the generated notes.
             sed -e "s|{repo}|$GITHUB_REPOSITORY|g" -e "s|{tag}|$tag|g" .github/release-header.md > "$RUNNER_TEMP/release-notes.md"
-            if grep -qE '\{(repo|tag)\}' "$RUNNER_TEMP/release-notes.md"; then
-              echo "::error file=.github/release-header.md::A {repo} or {tag} placeholder was not filled in"
+            if grep -qE '\{[A-Za-z_]+\}' "$RUNNER_TEMP/release-notes.md"; then
+              echo "::error file=.github/release-header.md::A placeholder was not filled in (only {repo} and {tag} are supported)"
               exit 1
             fi
             gh release create "$tag" build/KeepAwake.dmg \
