@@ -179,6 +179,54 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
         #expect(e.scheduler.live.map(\.interval) == [60])
     }
 
+    @Test func rateLimitWaitIsCappedAtADay() {
+        let e = make()
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        e.fetcher.answer(.rateLimited(retryAfter: 30 * day))
+        #expect(result == .rateLimited(until: e.clock.now.addingTimeInterval(UpdateChecker.maxRateLimitWait)))
+        #expect(e.scheduler.live.map(\.interval) == [UpdateChecker.maxRateLimitWait])
+    }
+
+    @Test(arguments: [TimeInterval.infinity, -.infinity, .nan])
+    func rateLimitWithANonFiniteTimeWaitsAnHour(_ retryAfter: TimeInterval) {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.rateLimited(retryAfter: retryAfter))
+        #expect(e.scheduler.live.map(\.interval) == [UpdateChecker.retryAfterFailure])
+    }
+
+    @Test func aRateLimitFarInTheFutureIsIgnored() {
+        // Set while the clock was years ahead, then the clock was corrected
+        let e = make()
+        e.store.values[UpdateChecker.Key.notBefore] = e.clock.now.addingTimeInterval(5 * 365 * day)
+        e.checker.start()
+        #expect(e.fetcher.requests.count == 1)
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        // Manual checks ask GitHub again too
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        #expect(result == .upToDate)
+    }
+
+    @Test(arguments: ["file:///Applications/Calculator.app",
+                      "http://github.com/Mojakun/KeepAwake/releases/tag/v9.9.9",
+                      "https://example.com/releases/tag/v9.9.9",
+                      "x-other-app://open"])
+    func aCachedPageOutsideGitHubIsNotUsed(_ page: String) {
+        // The settings can be written by any process of the user, not only this app
+        let store = MemoryStore()
+        store.values[UpdateChecker.Key.latestVersion] = "9.9.9"
+        store.values[UpdateChecker.Key.latestURL] = page
+        store.values[UpdateChecker.Key.etag] = "\"cached\""
+        let e = make(store: store)
+        #expect(e.checker.availableUpdate == nil)
+        e.checker.start()
+        // Not treated as cached, so no ETag is sent and a 304 can't bring the page back
+        #expect(e.fetcher.requests == [nil])
+    }
+
     @Test func notModifiedWithoutACacheForgetsTheETagAndRetries() {
         let e = make()
         e.store.values[UpdateChecker.Key.etag] = "\"stale\""

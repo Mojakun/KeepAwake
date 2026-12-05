@@ -22,6 +22,8 @@ public final class UpdateChecker {
     public static let maxJitter: TimeInterval = 60 * 60
     /// Wait after a failed check before trying again
     public static let retryAfterFailure: TimeInterval = 60 * 60
+    /// The longest rate-limit wait, whatever the server asks, so a bad answer can't stop checks for good
+    public static let maxRateLimitWait: TimeInterval = 24 * 60 * 60
 
     enum Key {
         static let automatic = "updateCheck.automatic"
@@ -138,7 +140,8 @@ public final class UpdateChecker {
                 if checksAutomatically { schedule(after: Self.retryAfterFailure) }
             }
         case let .rateLimited(retryAfter):
-            let wait = max(retryAfter ?? Self.retryAfterFailure, 60)
+            let asked = retryAfter.flatMap { $0.isFinite ? $0 : nil } ?? Self.retryAfterFailure
+            let wait = min(max(asked, 60), Self.maxRateLimitWait)
             store.set(now().addingTimeInterval(wait), forKey: Key.notBefore)
             manual = .rateLimited(until: now().addingTimeInterval(wait))
             if checksAutomatically { schedule(after: wait) }
@@ -168,14 +171,18 @@ public final class UpdateChecker {
     private var rateLimitWait: TimeInterval? {
         guard let notBefore = store.object(forKey: Key.notBefore) as? Date else { return nil }
         let wait = notBefore.timeIntervalSince(now())
-        return wait > 0 ? wait : nil
+        // A wait longer than this app ever sets means the clock was ahead when it was set (like a
+        // last check in the future): ignore it, or it could hold back even manual checks for years
+        guard wait > 0, wait <= Self.maxRateLimitWait else { return nil }
+        return wait
     }
 
+    /// Read from the settings, which any process of the user can change, so the page is checked again
     private var cachedRelease: Release? {
         guard let v = store.object(forKey: Key.latestVersion) as? String,
               let version = SemanticVersion(v),
               let u = store.object(forKey: Key.latestURL) as? String,
-              let url = URL(string: u) else { return nil }
+              let url = URL(string: u), Release.isAllowedPage(url) else { return nil }
         return Release(version: version, pageURL: url)
     }
 

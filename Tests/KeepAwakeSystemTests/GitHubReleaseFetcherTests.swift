@@ -61,6 +61,18 @@ private struct Offline: Error {}
         #expect(result == .rateLimited(retryAfter: 120))
     }
 
+    @Test(arguments: ["inf", "-inf", "nan", "infinity"])
+    func aRetryAfterThatIsNotATimeIsIgnored(_ value: String) {
+        let result = GitHubReleaseFetcher.result(data: nil, response: response(429, ["Retry-After": value]), error: nil)
+        #expect(result == .rateLimited(retryAfter: nil))
+    }
+
+    @Test func aResetThatIsNotATimeIsIgnored() {
+        let headers = ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "inf"]
+        let result = GitHubReleaseFetcher.result(data: nil, response: response(403, headers), error: nil)
+        #expect(result == .rateLimited(retryAfter: nil))
+    }
+
     @Test func rateLimitedUntilTheReset() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let headers = ["X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1800000600"]

@@ -27,6 +27,12 @@ public struct Release: Equatable, Sendable {
         self.version = version
         self.pageURL = pageURL
     }
+
+    /// The app opens a release's page in the browser, so only https pages on github.com are accepted,
+    /// both from the API and when read back from the settings
+    public static func isAllowedPage(_ url: URL) -> Bool {
+        url.scheme == "https" && url.host == "github.com"
+    }
 }
 
 public enum ReleaseFetchResult: Equatable, Sendable {
