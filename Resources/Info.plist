@@ -10,5 +10,6 @@
   <key>CFBundleVersion</key><string>1.0.0</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
+  <key>KAUpdateRepository</key><string>Mojakun/KeepAwake</string>
 </dict>
 </plist>

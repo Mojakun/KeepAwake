@@ -61,4 +61,41 @@ private func loginEntry(_ entries: [MenuEntry]) -> MenuEntry? {
         let e = MenuModel.entries(statusText: "", isActive: true, hasEndDate: true, loginStatus: .enabled)
         #expect(e.last == .action("Quit", .quit))
     }
+
+    // MARK: Updates
+
+    @Test func noUpdateEntriesWhenChecksAreUnavailable() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled)
+        #expect(!actions(e).contains(.checkForUpdates))
+        #expect(!actions(e).contains(.toggleAutomaticUpdateChecks))
+        #expect(!actions(e).contains(.openUpdatePage))
+    }
+
+    @Test func availableUpdateComesRightAfterTheStatus() {
+        let e = MenuModel.entries(statusText: "S", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  update: UpdateMenuState(availableVersion: "1.1.0", checksAutomatically: true))
+        #expect(Array(e.prefix(4)) == [.label("S"), .separator,
+                                       .action("Update Available: Version 1.1.0…", .openUpdatePage), .separator])
+    }
+
+    @Test func noUpdateEntryWhenUpToDate() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  update: UpdateMenuState(availableVersion: nil, checksAutomatically: true))
+        #expect(!actions(e).contains(.openUpdatePage))
+        #expect(e.contains(.action("Check for Updates…", .checkForUpdates)))
+    }
+
+    @Test(arguments: [true, false])
+    func automaticChecksShowTheirSetting(_ on: Bool) {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  update: UpdateMenuState(availableVersion: nil, checksAutomatically: on))
+        #expect(e.contains(.action("Check for Updates Automatically", .toggleAutomaticUpdateChecks,
+                                   check: on ? .on : .off)))
+    }
+
+    @Test func updateEntriesSitBeforeQuit() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled,
+                                  update: UpdateMenuState(availableVersion: nil, checksAutomatically: true))
+        #expect(Array(actions(e).suffix(4)) == [.toggleLoginItem, .checkForUpdates, .toggleAutomaticUpdateChecks, .quit])
+    }
 }
