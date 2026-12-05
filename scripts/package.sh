@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-# Build for the minimum macOS the app declares (keep Package.swift's platforms in step with it)
+# Build for the minimum macOS the app declares. When changing it, also update Package.swift's platforms
+# and the requirement stated in README.md and .github/release-header.md
 MIN_MACOS=$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' Resources/Info.plist)
 APP=build/KeepAwake.app
 bins=()
