@@ -34,7 +34,7 @@ This installs `~/Applications/KeepAwake.app` and launches it.
 swift test
 ```
 
-GitHub Actions runs the tests on every pull request and on every push to `staging`. Pull requests that GitHub Actions opens itself (Release to main, Sync main into staging) don't start workflows when they are opened; the Release to main pull request gets its checks from the runs for pushes to `staging`.
+GitHub Actions runs the tests on every pull request and on every push to `staging`. On pull requests that GitHub Actions opens itself (Release to main, Sync main into staging), those runs wait for approval; the Release to main pull request already has its required checks from the runs for pushes to `staging`. See [RELEASE.md](RELEASE.md).
 
 ## Branches and releases
 
