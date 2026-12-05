@@ -34,12 +34,13 @@ This installs `~/Applications/KeepAwake.app` and launches it.
 swift test
 ```
 
-GitHub Actions runs the tests on every pull request (except the sync pull requests it opens itself) and on every push to `staging`.
+GitHub Actions runs the tests on every pull request and on every push to `staging`. Pull requests that GitHub Actions opens itself (Release to main, Sync main into staging) don't start workflows when they are opened; the Release to main pull request gets its checks from the runs for pushes to `staging`.
 
 ## Branches and releases
 
 - Work happens on branches cut from `staging` (`feature/xxx`, `fix/xxx`, ...), merged into `staging` through pull requests
-- A release is a `staging` → `main` pull request. Merging it creates the `v<version>` tag and a GitHub Release with the DMG, and opens a pull request that syncs `main` back into `staging`
+- Whenever `staging` changes and has file changes against `main`, a `staging` → `main` pull request called "Release to main" is opened automatically
+- Releasing means merging that pull request: it creates the `v<version>` tag and a GitHub Release with the DMG, and opens a pull request that syncs `main` back into `staging`
 
 See [RELEASE.md](RELEASE.md) for the full steps.
 

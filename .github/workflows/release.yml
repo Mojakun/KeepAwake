@@ -1,5 +1,6 @@
 # On a staging → main pull request:
-#   - while it is open: check that the version in Info.plist can be released
+#   - while it is open: show a failing (not required) check unless it comes from staging; the version is
+#     checked by release-pr.yml. Required checks can't tell the source branch, so only merge staging into main
 #   - once merged: run the tests, then create the v<version> tag and GitHub Release with the DMG,
 #                  and open a main → staging sync pull request
 name: Release
@@ -22,7 +23,9 @@ concurrency:
   group: release-${{ github.event.pull_request.number }}-${{ github.event.action == 'closed' }}
 
 jobs:
-  check-version:
+  # check-version for the Release to main pull request comes from release-pr.yml (one source, so an
+  # old result here can't stand next to a newer one there). This job only rejects other source branches.
+  only-from-staging:
     if: github.event.action != 'closed' && github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
     steps:
@@ -35,12 +38,6 @@ jobs:
             echo "::error::Pull requests into main must come from this repository's staging branch"
             exit 1
           fi
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-      - name: Check the version
-        run: ./scripts/check-version.sh
 
   test-after-merge:
     if: >-
@@ -135,7 +132,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base staging --head main --state open --json url --jq '.[0].url')
+          # --head matches the branch name only, so leave out pull requests from a fork's main
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base staging --head main --state open \
+            --json url,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')
           if [ -n "$open" ]; then
             echo "A sync pull request is already open: $open" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -151,3 +150,18 @@ jobs:
 
           Merge with **Create a merge commit** (Squash or Rebase would make the staging and main histories diverge).")
           echo "Opened the sync pull request: $url" >> "$GITHUB_STEP_SUMMARY"
+
+  # A Release to main pull request opened before this tag existed passed check-version against the old tags.
+  # Run the check again on staging so it can't be merged with the version just released.
+  recheck-release-pr:
+    needs: release
+    # Also after a failed or cancelled release job: it may have stopped after creating the tag
+    if: ${{ always() && needs.release.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Re-run the Release PR workflow on staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run release-pr.yml -R "$GITHUB_REPOSITORY" --ref staging
