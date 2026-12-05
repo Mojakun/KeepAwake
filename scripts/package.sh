@@ -26,6 +26,10 @@ for arch in arm64 x86_64; do
   lipo "$APP/Contents/MacOS/KeepAwake" -verify_arch "$arch"
 done
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# The app icon, drawn by scripts/icon/make-icon.swift
+mkdir -p build/icon "$APP/Contents/Resources"
+swift scripts/icon/make-icon.swift build/icon
+iconutil -c icns build/icon/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 
@@ -48,7 +52,8 @@ mkdir -p build/dmg-background
 swift scripts/dmg/make-background.swift build/dmg-background
 # dmgbuild retries detaching the image itself when the disk is busy
 "$VENV/bin/dmgbuild" -s scripts/dmg/settings.py -D app="$APP" \
-  -D background=build/dmg-background/background.png KeepAwake build/KeepAwake.dmg
+  -D background=build/dmg-background/background.png -D icon="$APP/Contents/Resources/AppIcon.icns" \
+  KeepAwake build/KeepAwake.dmg
 
 echo "Architectures: $(lipo -archs "$APP/Contents/MacOS/KeepAwake")"
 echo "Created: build/KeepAwake.dmg"

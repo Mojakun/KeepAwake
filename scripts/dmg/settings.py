@@ -1,5 +1,6 @@
 # dmgbuild settings for KeepAwake.dmg, used by scripts/package.sh:
-#   dmgbuild -s scripts/dmg/settings.py -D app=<KeepAwake.app> -D background=<background.png> KeepAwake <out.dmg>
+#   dmgbuild -s scripts/dmg/settings.py -D app=<KeepAwake.app> -D background=<background.png> \
+#            -D icon=<AppIcon.icns> KeepAwake <out.dmg>
 # The window size and icon positions must match scripts/dmg/make-background.swift.
 import os.path
 
@@ -10,6 +11,8 @@ format = "UDZO"
 filesystem = "HFS+"
 files = [app]
 symlinks = {"Applications": "/Applications"}
+# The mounted volume shows the app icon in Finder's sidebar and on the desktop
+icon = defines["icon"]  # noqa: F821
 
 background = defines["background"]  # noqa: F821; background@2x.png next to it is picked up for Retina
 # The height includes the title bar (about 28 points) on top of the 360-point background.
