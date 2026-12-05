@@ -1,0 +1,64 @@
+import Testing
+@testable import KeepAwakeUI
+import KeepAwakeSystem
+
+private func actions(_ entries: [MenuEntry]) -> [MenuAction] {
+    entries.compactMap { if case let .action(_, a, _) = $0 { a } else { nil } }
+}
+
+private func loginEntry(_ entries: [MenuEntry]) -> MenuEntry? {
+    entries.first { if case .action(_, .toggleLoginItem, _) = $0 { true } else { false } }
+}
+
+@Suite struct MenuModelTests {
+    @Test func firstEntryIsStatusLabel() {
+        let e = MenuModel.entries(statusText: "Sleep prevention: Off", isActive: false, hasEndDate: false, loginStatus: .disabled)
+        #expect(e.first == .label("Sleep prevention: Off"))
+        #expect(e[1] == .separator)
+    }
+
+    @Test func offShowsTurnOn() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled)
+        #expect(e.contains(.action("Turn On Indefinitely", .turnOnIndefinite)))
+        #expect(!actions(e).contains(.turnOff))
+    }
+
+    @Test func onIndefiniteShowsOnlyTurnOff() {
+        let e = MenuModel.entries(statusText: "", isActive: true, hasEndDate: false, loginStatus: .disabled)
+        #expect(actions(e).contains(.turnOff))
+        #expect(!actions(e).contains(.turnOnIndefinite))
+    }
+
+    @Test func onTimedShowsSwitchToIndefinite() {
+        let e = MenuModel.entries(statusText: "", isActive: true, hasEndDate: true, loginStatus: .disabled)
+        #expect(e.contains(.action("Turn Off", .turnOff)))
+        #expect(e.contains(.action("Keep On Indefinitely", .turnOnIndefinite)))
+    }
+
+    @Test func timedSubmenuHasAllDurations() {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: .disabled)
+        let expected: [MenuEntry] = [
+            .action("30 Minutes", .turnOnTimed(minutes: 30)),
+            .action("1 Hour", .turnOnTimed(minutes: 60)),
+            .action("2 Hours", .turnOnTimed(minutes: 120)),
+            .action("4 Hours", .turnOnTimed(minutes: 240)),
+            .action("8 Hours", .turnOnTimed(minutes: 480)),
+        ]
+        #expect(e.contains(.submenu("Turn On For", expected)))
+    }
+
+    @Test(arguments: [
+        (LoginItem.Status.enabled, MenuEntry.action("Launch at Login", .toggleLoginItem, check: .on)),
+        (.disabled, .action("Launch at Login", .toggleLoginItem, check: .off)),
+        (.requiresApproval, .action("Launch at Login (Needs Approval, Click to Cancel)", .toggleLoginItem, check: .mixed)),
+    ])
+    func loginItem(status: LoginItem.Status, expected: MenuEntry) {
+        let e = MenuModel.entries(statusText: "", isActive: false, hasEndDate: false, loginStatus: status)
+        #expect(loginEntry(e) == expected)
+    }
+
+    @Test func lastEntryIsQuit() {
+        let e = MenuModel.entries(statusText: "", isActive: true, hasEndDate: true, loginStatus: .enabled)
+        #expect(e.last == .action("Quit", .quit))
+    }
+}

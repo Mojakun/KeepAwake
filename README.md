@@ -1,0 +1,48 @@
+# KeepAwake
+
+A macOS menu bar app that keeps your Mac from going to sleep.
+
+- Click: turn sleep prevention on / off
+- Right-click (or Option / Control-click): menu — turn on for a set time, keep on indefinitely, launch at login, quit
+
+It cannot prevent sleep when you close the lid or put the Mac to sleep yourself (a macOS limitation).
+
+## Building from source
+
+### Requirements
+
+- macOS 13 or later
+- Swift 5.9 or later (the Command Line Tools are enough; running the tests needs Swift 6)
+
+### Build and install
+
+```sh
+./scripts/build.sh
+```
+
+This installs `~/Applications/KeepAwake.app` and launches it.
+
+### Tests
+
+```sh
+swift test
+```
+
+## Project layout
+
+| Path | Role |
+|---|---|
+| `Sources/KeepAwakeCore` | State, deadlines and all user-facing text (`Strings.swift`); no OS dependencies |
+| `Sources/KeepAwakeSystem` | Wrappers around macOS features (IOKit, timers, login items) |
+| `Sources/KeepAwakeUI` | The menu bar item and its menu |
+| `Sources/KeepAwake` | App entry point that wires everything together |
+| `Resources/Info.plist` | App metadata |
+| `scripts/build.sh` | Builds the .app and installs it |
+
+## Localization
+
+The UI is in English for now. Every user-facing string lives in `Sources/KeepAwakeCore/Strings.swift` as a complete phrase with placeholders, so it can be switched to `String(localized:)` and translated without touching the rest of the code.
+
+## License
+
+MIT
