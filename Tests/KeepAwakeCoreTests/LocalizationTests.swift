@@ -37,6 +37,12 @@ private let shownByKey: [String: String] = [
     "alert.updateCheckFailed.message": Strings.alertUpdateCheckFailedMessage,
     "alert.updateCheckRateLimited.message": Strings.alertUpdateCheckRateLimitedMessage(retryTime: "9:00"),
     "alert.unreadableRelease.message": Strings.alertUnreadableReleaseMessage,
+    "menu.language": Strings.menuLanguage,
+    "menu.language.sameAsSystem": Strings.menuLanguageSameAsSystem,
+    "alert.restartForLanguage.title": Strings.alertRestartForLanguageTitle,
+    "alert.restartForLanguage.message": Strings.alertRestartForLanguageMessage,
+    "alert.restartForLanguage.whileOn.message": Strings.alertRestartForLanguageWhileOnMessage,
+    "alert.restartNow": Strings.alertRestartNow,
 ]
 
 /// The arguments each format above was given, to rebuild the expected text
@@ -106,6 +112,17 @@ private func placeholders(_ format: String) -> [String] {
                             "\(language): \(key) has different placeholders from en")
                 }
             }
+        }
+    }
+
+    @Test func languagesAreNamedInTheirOwnLanguage() {
+        #expect(Strings.languageName("ja") == "日本語")
+        #expect(Strings.languageName("de") == "Deutsch")
+        #expect(Strings.languageName("en") == "English")
+        // Capitalized for the menu, even where the name is lowercase in running text
+        #expect(Strings.languageName("fr").hasPrefix("F"))
+        for language in Strings.languages {
+            #expect(Strings.languageName(language) != language, "\(language) has no name")
         }
     }
 

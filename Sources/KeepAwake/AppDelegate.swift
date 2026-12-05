@@ -10,7 +10,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         updateChecker = Self.makeUpdateChecker()
-        statusBar = StatusBarController(session: session, updateChecker: updateChecker)
+        // Only an app bundle can be relaunched in another language (not `swift run`)
+        let languageSetting = Bundle.main.bundleURL.pathExtension == "app"
+            ? LanguageSetting(store: UserDefaults.standard) : nil
+        statusBar = StatusBarController(session: session, updateChecker: updateChecker,
+                                        languageSetting: languageSetting)
         updateChecker?.start()
         // Timers stop while the Mac is asleep
         NSWorkspace.shared.notificationCenter.addObserver(

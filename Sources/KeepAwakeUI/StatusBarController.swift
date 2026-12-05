@@ -5,12 +5,14 @@ import KeepAwakeSystem
 public final class StatusBarController: NSObject {
     private let session: AwakeSession
     private let updateChecker: UpdateChecker?
+    private let languageSetting: LanguageSetting?
     private var isCheckingManually = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    public init(session: AwakeSession, updateChecker: UpdateChecker? = nil) {
+    public init(session: AwakeSession, updateChecker: UpdateChecker? = nil, languageSetting: LanguageSetting? = nil) {
         self.session = session
         self.updateChecker = updateChecker
+        self.languageSetting = languageSetting
         super.init()
         if let button = statusItem.button {
             button.target = self
@@ -57,6 +59,9 @@ public final class StatusBarController: NSObject {
                                         update: updateChecker.map {
                                             UpdateMenuState(availableVersion: $0.availableUpdate?.version.description,
                                                             checksAutomatically: $0.checksAutomatically)
+                                        },
+                                        language: languageSetting.map {
+                                            LanguageMenuState(available: Strings.languages, chosen: $0.chosen)
                                         })
         statusItem.menu = makeMenu(entries)
         statusItem.button?.performClick(nil)
@@ -109,6 +114,7 @@ public final class StatusBarController: NSObject {
             if let page = updateChecker?.availableUpdate?.pageURL { NSWorkspace.shared.open(page) }
         case .checkForUpdates: checkForUpdates()
         case .toggleAutomaticUpdateChecks: updateChecker?.checksAutomatically.toggle()
+        case .chooseLanguage(let language): chooseLanguage(language)
         case .quit: NSApp.terminate(nil)
         }
     }
@@ -118,6 +124,17 @@ public final class StatusBarController: NSObject {
             try session.activate(duration: duration)
         } catch {
             Alert.show(Strings.alertStartFailedTitle, error.localizedDescription)
+        }
+    }
+
+    private func chooseLanguage(_ language: String?) {
+        guard let setting = languageSetting, language != setting.chosen else { return }
+        setting.choose(language)
+        let message = session.isActive ? Strings.alertRestartForLanguageWhileOnMessage
+                                       : Strings.alertRestartForLanguageMessage
+        if Alert.ask(Strings.alertRestartForLanguageTitle, message,
+                     confirm: Strings.alertRestartNow, cancel: Strings.alertLater) {
+            Relaunch.now()
         }
     }
 

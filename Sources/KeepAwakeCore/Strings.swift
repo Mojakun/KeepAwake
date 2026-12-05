@@ -43,6 +43,8 @@ public enum Strings {
     }
     public static var menuCheckForUpdates: String { text("menu.checkForUpdates") }
     public static var menuCheckForUpdatesAutomatically: String { text("menu.checkForUpdatesAutomatically") }
+    public static var menuLanguage: String { text("menu.language") }
+    public static var menuLanguageSameAsSystem: String { text("menu.language.sameAsSystem") }
 
     // MARK: Alerts
 
@@ -68,6 +70,10 @@ public enum Strings {
         format("alert.updateCheckRateLimited.message", retryTime)
     }
     public static var alertUnreadableReleaseMessage: String { text("alert.unreadableRelease.message") }
+    public static var alertRestartForLanguageTitle: String { text("alert.restartForLanguage.title") }
+    public static var alertRestartForLanguageMessage: String { text("alert.restartForLanguage.message") }
+    public static var alertRestartForLanguageWhileOnMessage: String { text("alert.restartForLanguage.whileOn.message") }
+    public static var alertRestartNow: String { text("alert.restartNow") }
 
     // MARK: Not translated
 
@@ -77,6 +83,12 @@ public enum Strings {
     }
     /// The app's name
     public static let statusItemAccessibilityDescription = "KeepAwake"
+    /// A language's name in that language, such as 日本語 for `ja`, so anyone can find their own
+    public static func languageName(_ code: String) -> String {
+        let locale = Locale(identifier: code)
+        guard let name = locale.localizedString(forIdentifier: code) else { return code }
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
 
     // MARK: - Lookup
 
@@ -95,7 +107,7 @@ public enum Strings {
     }()
 
     /// The languages with a translation, such as `en` and `ja`
-    static var languages: [String] {
+    public static var languages: [String] {
         (resources?.localizations ?? []).filter { $0 != "Base" }.sorted()
     }
 
