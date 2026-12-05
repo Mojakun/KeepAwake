@@ -12,7 +12,7 @@
 The release automation expects these GitHub settings:
 
 - **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the Release to main and sync pull requests can't be opened.
-- **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required. Those checks come from the runs for the commit, so they can't tell which branch a pull request comes from: only merge pull requests from `staging` into `main` (the `only-from-staging` check fails for any other branch, but it is not required: on the Release to main pull request opened by GitHub Actions it only runs once someone approves the workflows, and a required check would block the merge until then).
+- **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required. Those checks come from the runs for the commit, so they can't tell which branch a pull request comes from: only merge pull requests from `staging` into `main` (the `only-from-staging` check fails for any other branch, but it is not required: on the Release to main pull request opened by GitHub Actions it only runs once someone approves the workflows or `staging` changes again, and a required check would block the merge until then).
 - **Rules for `staging`**: no deletion or force pushes.
 - **Settings → General → Pull Requests**: "Automatically delete head branches" is off, so `staging` survives the release merge. (The `staging` rule also protects it.)
 
@@ -65,7 +65,7 @@ Wait until both checks pass:
 
 If `check-version` fails, go back to step 1.
 
-The required checks come from the runs for the push to `staging`. Because GitHub Actions opened this pull request, its own `Test` and `Release` runs wait for approval: a "workflows awaiting approval" box with an **Approve workflows to run** button. Approve them before merging. It is not required, but it adds `only-from-staging`, which confirms the pull request comes from `staging`, and runs `test` once more on the pull request. Wait until every check is green.
+The required checks come from the runs for the push to `staging`. Because GitHub Actions opened this pull request, its own `Test` and `Release` runs may wait for approval: a "workflows awaiting approval" box with an **Approve workflows to run** button. Approving is optional but recommended: it adds `only-from-staging`, which confirms the pull request comes from `staging`, and runs `test` once more on the pull request. If you approve, wait until those runs are green too; if the approved `test` fails (for example on a flaky test), it turns the required `test` red until you re-run it.
 
 ### 3. Merge it
 
@@ -76,7 +76,7 @@ Merge with **Create a merge commit**. After the merge, GitHub Actions:
 3. opens a main → staging pull request, "Sync main into staging"
 4. checks the open Release to main pull request (if any) again, now that the new tag exists
 
-The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
+These runs start on their own, without approval, because a person merged the pull request. The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
 
 ### 4. Merge the sync pull request
 

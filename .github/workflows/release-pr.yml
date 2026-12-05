@@ -85,7 +85,7 @@ jobs:
 
           To release:
           1. Bump CFBundleShortVersionString and CFBundleVersion in Resources/Info.plist to the same new value (through a pull request into staging)
-          2. When the checks (test, check-version) pass, merge with **Create a merge commit**
+          2. When the checks (test, check-version) pass, merge with **Create a merge commit**. Workflows on this pull request may wait for approval; approving them also checks that it comes from staging (only-from-staging)
 
           check-version stays red until the version is bumped. Merging creates the v<version> tag and a GitHub Release with the DMG. See RELEASE.md.")
           echo "Opened the Release to main pull request: $url" >> "$GITHUB_STEP_SUMMARY"
