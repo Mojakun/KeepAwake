@@ -81,7 +81,8 @@ public enum Strings {
     // MARK: - Lookup
 
     /// Holds the `<language>.lproj` folders: the app bundle, or (in debug builds run without one,
-    /// such as `swift run` and the tests) the source tree's `Resources` folder
+    /// such as `swift run` and the tests) the source tree's `Resources` folder. A release build
+    /// without an app bundle has no text and shows the keys.
     static let resources: Bundle? = {
         if Bundle.main.url(forResource: "en", withExtension: "lproj") != nil { return .main }
         #if DEBUG
@@ -110,11 +111,14 @@ public enum Strings {
     private static let english = table("en")
     /// The app follows the Mac's language settings. Without an app bundle the text is always
     /// English, so the tests don't depend on the language of the Mac they run on.
-    private static let current: [String: String] = {
-        guard resources === Bundle.main, let language = Bundle.main.preferredLocalizations.first,
-              language != "en" else { return english }
-        return table(language)
+    static let language: String = {
+        guard resources === Bundle.main, let language = Bundle.main.preferredLocalizations.first
+        else { return "en" }
+        return language
     }()
+    private static let current = language == "en" ? english : table(language)
+    /// Numbers in the text are written the way the text's language writes them
+    private static let locale = Locale(identifier: language)
 
     /// A missing translation falls back to English, and a missing key shows the key
     static func text(_ key: String) -> String {
@@ -122,6 +126,6 @@ public enum Strings {
     }
 
     private static func format(_ key: String, _ arguments: CVarArg...) -> String {
-        String(format: text(key), locale: .current, arguments: arguments)
+        String(format: text(key), locale: locale, arguments: arguments)
     }
 }
