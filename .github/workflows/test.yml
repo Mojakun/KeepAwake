@@ -4,16 +4,20 @@ on:
   push:
     branches: [staging]
   pull_request:
+  # Called by release.yml to test the merge commit before releasing it
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
   # A new push to a pull request cancels the run for its older commit.
-  # Each push to staging gets its own group: a shared group keeps only one pending run
-  # and cancels the rest, so some commits that land there would never be tested.
-  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Pushes to staging and calls from release.yml each get their own group: a shared group keeps
+  # only one pending run and cancels the rest, so some commits would never be tested.
+  # (In a called workflow, github.workflow is the caller's name, so only this workflow's own
+  # pull request runs share a group.)
+  group: test-${{ github.workflow == 'Test' && github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.workflow == 'Test' && github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -21,5 +25,9 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          # On pull requests use github.sha (the latest merge result); merge_commit_sha can be stale.
+          # Only after a merge (when called from release.yml) check out the actual merge commit.
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
       - run: swift --version
       - run: swift test
