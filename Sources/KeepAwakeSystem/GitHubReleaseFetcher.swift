@@ -47,7 +47,7 @@ public final class GitHubReleaseFetcher: ReleaseFetcher {
             guard let data, let body = try? JSONDecoder().decode(Body.self, from: data) else { return .failed }
             guard let version = SemanticVersion(body.tag_name),
                   let page = URL(string: body.html_url),
-                  page.scheme == "https", page.host == "github.com"
+                  Release.isAllowedPage(page)
             else { return .unusable }
             return .release(Release(version: version, pageURL: page),
                             etag: http.value(forHTTPHeaderField: "ETag"))
@@ -65,13 +65,14 @@ public final class GitHubReleaseFetcher: ReleaseFetcher {
         }
     }
 
-    /// From Retry-After (seconds), else from the time the rate limit resets
+    /// From Retry-After (seconds), else from the time the rate limit resets.
+    /// TimeInterval(_:) also reads "inf" and "nan", which are no time at all, so those are ignored.
     private static func retryAfter(_ http: HTTPURLResponse, now: Date) -> TimeInterval? {
-        if let s = http.value(forHTTPHeaderField: "Retry-After"), let seconds = TimeInterval(s) {
+        if let s = http.value(forHTTPHeaderField: "Retry-After"), let seconds = TimeInterval(s), seconds.isFinite {
             return seconds
         }
         if http.value(forHTTPHeaderField: "X-RateLimit-Remaining") == "0",
-           let r = http.value(forHTTPHeaderField: "X-RateLimit-Reset"), let reset = TimeInterval(r) {
+           let r = http.value(forHTTPHeaderField: "X-RateLimit-Reset"), let reset = TimeInterval(r), reset.isFinite {
             return max(reset - now.timeIntervalSince1970, 0)
         }
         return nil

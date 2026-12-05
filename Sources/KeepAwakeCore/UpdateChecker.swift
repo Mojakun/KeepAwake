@@ -22,6 +22,10 @@ public final class UpdateChecker {
     public static let maxJitter: TimeInterval = 60 * 60
     /// Wait after a failed check before trying again
     public static let retryAfterFailure: TimeInterval = 60 * 60
+    /// The longest rate-limit wait, whatever the server asks, so a bad answer can't stop checks for good
+    public static let maxRateLimitWait: TimeInterval = 24 * 60 * 60
+    /// How far the clock may move back after a wait is stored before the wait counts as bad
+    static let clockSlack: TimeInterval = 60 * 60
 
     enum Key {
         static let automatic = "updateCheck.automatic"
@@ -119,8 +123,11 @@ public final class UpdateChecker {
         }
     }
 
-    private func finish(_ result: ReleaseFetchResult) {
+    private func finish(_ fetched: ReleaseFetchResult) {
         isChecking = false
+        var result = fetched
+        // The page is opened in the browser, so check it whichever fetcher found it
+        if case let .release(release, _) = result, !Release.isAllowedPage(release.pageURL) { result = .unusable }
         let manual: ManualResult
         switch result {
         case let .release(release, etag):
@@ -138,7 +145,8 @@ public final class UpdateChecker {
                 if checksAutomatically { schedule(after: Self.retryAfterFailure) }
             }
         case let .rateLimited(retryAfter):
-            let wait = max(retryAfter ?? Self.retryAfterFailure, 60)
+            let asked = retryAfter.flatMap { $0.isFinite ? $0 : nil } ?? Self.retryAfterFailure
+            let wait = min(max(asked, 60), Self.maxRateLimitWait)
             store.set(now().addingTimeInterval(wait), forKey: Key.notBefore)
             manual = .rateLimited(until: now().addingTimeInterval(wait))
             if checksAutomatically { schedule(after: wait) }
@@ -158,6 +166,8 @@ public final class UpdateChecker {
 
     private func found(_ latest: Release) -> ManualResult {
         store.set(now(), forKey: Key.lastCheck)
+        // GitHub answered, so any rate-limit wait is over
+        store.set(nil, forKey: Key.notBefore)
         let update = latest.version > currentVersion ? latest : nil
         availableUpdate = update
         if checksAutomatically { schedule(after: Self.interval + jitter()) }
@@ -168,14 +178,22 @@ public final class UpdateChecker {
     private var rateLimitWait: TimeInterval? {
         guard let notBefore = store.object(forKey: Key.notBefore) as? Date else { return nil }
         let wait = notBefore.timeIntervalSince(now())
+        // A wait longer than this app ever sets (plus some slack for the clock moving back) means
+        // the clock was ahead when it was set, like a last check in the future. Forget it, or it
+        // could hold back even manual checks for years, or come back once it is under a day.
+        if wait > Self.maxRateLimitWait + Self.clockSlack {
+            store.set(nil, forKey: Key.notBefore)
+            return nil
+        }
         return wait > 0 ? wait : nil
     }
 
+    /// Read back from the settings, so the page gets the same check as one from the API
     private var cachedRelease: Release? {
         guard let v = store.object(forKey: Key.latestVersion) as? String,
               let version = SemanticVersion(v),
               let u = store.object(forKey: Key.latestURL) as? String,
-              let url = URL(string: u) else { return nil }
+              let url = URL(string: u), Release.isAllowedPage(url) else { return nil }
         return Release(version: version, pageURL: url)
     }
 
