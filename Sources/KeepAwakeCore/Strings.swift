@@ -123,7 +123,7 @@ public enum Strings {
     private static let english = table("en")
     /// The app follows the Mac's language settings. Without an app bundle the text is always
     /// English, so the tests don't depend on the language of the Mac they run on.
-    static let language: String = {
+    public static let language: String = {
         guard resources === Bundle.main, let language = Bundle.main.preferredLocalizations.first
         else { return "en" }
         return language

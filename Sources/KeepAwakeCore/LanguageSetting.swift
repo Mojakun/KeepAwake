@@ -1,29 +1,36 @@
 import Foundation
 
-/// The app's language as chosen in the menu. Unset means it follows the Mac's language settings.
-///
-/// macOS reads the app's languages from `AppleLanguages` in its defaults when it starts, so a
-/// change takes effect the next time the app opens. The choice is also kept under its own key:
-/// `AppleLanguages` falls back to the system-wide list, so it can't tell "follow the Mac" apart.
+/// The app's own language list (`AppleLanguages` in the app's defaults), which macOS reads when
+/// the app starts. Both the Language menu and System Settings > General > Language & Region >
+/// Applications write it, so the menu shows whichever was set last. Unset means the app follows
+/// the Mac's language list.
 public final class LanguageSetting {
-    static let key = "language"
-    static let appleLanguages = "AppleLanguages"
+    public static let appleLanguages = "AppleLanguages"
 
     private let store: KeyValueStore
+    private let appOnlyLanguages: () -> [String]?
 
-    public init(store: KeyValueStore) {
+    /// - Parameter appOnlyLanguages: AppleLanguages from the app's own defaults only. Reading
+    ///   it through `store` would also return the system-wide list, which isn't a choice.
+    public init(store: KeyValueStore, appOnlyLanguages: @escaping () -> [String]?) {
         self.store = store
+        self.appOnlyLanguages = appOnlyLanguages
     }
 
-    /// A language code such as `ja`, or nil to follow the Mac
+    /// The app's first language, such as `ja` or `en-GB`, or nil when it follows the Mac
     public var chosen: String? {
-        store.object(forKey: Self.key) as? String
+        appOnlyLanguages()?.first
     }
 
-    /// Takes effect the next time the app starts
+    /// Takes effect the next time the app starts. nil removes the app's own list.
     public func choose(_ language: String?) {
-        store.set(language, forKey: Self.key)
-        // Removing the app's own AppleLanguages makes it use the Mac's list again
         store.set(language.map { [$0] }, forKey: Self.appleLanguages)
+    }
+
+    /// Which of `available` a list of preferred languages ends up using, as macOS picks it
+    /// (`en-GB` uses `en`, and a language without a translation falls back as macOS does)
+    public static func match(_ preferred: [String], in available: [String]) -> String? {
+        let match = Bundle.preferredLocalizations(from: available, forPreferences: preferred).first
+        return match.flatMap { available.contains($0) ? $0 : nil }
     }
 }

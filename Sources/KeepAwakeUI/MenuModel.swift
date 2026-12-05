@@ -89,7 +89,10 @@ public enum MenuModel {
             let choices: [MenuEntry] = [
                 .action(Strings.menuLanguageSameAsSystem, .chooseLanguage(nil), check: language.chosen == nil ? .on : .off),
                 .separator,
-            ] + language.available.map {
+            ] + language.available.sorted {
+                // By the names shown, so the list reads in order
+                Strings.languageName($0).localizedStandardCompare(Strings.languageName($1)) == .orderedAscending
+            }.map {
                 .action(Strings.languageName($0), .chooseLanguage($0), check: language.chosen == $0 ? .on : .off)
             }
             entries.append(.submenu(Strings.menuLanguage, choices))

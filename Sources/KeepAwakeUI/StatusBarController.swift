@@ -60,8 +60,12 @@ public final class StatusBarController: NSObject {
                                             UpdateMenuState(availableVersion: $0.availableUpdate?.version.description,
                                                             checksAutomatically: $0.checksAutomatically)
                                         },
-                                        language: languageSetting.map {
-                                            LanguageMenuState(available: Strings.languages, chosen: $0.chosen)
+                                        language: languageSetting.map { setting in
+                                            // A choice such as en-GB (from System Settings) shows as English
+                                            LanguageMenuState(available: Strings.languages,
+                                                              chosen: setting.chosen.flatMap {
+                                                                  LanguageSetting.match([$0], in: Strings.languages)
+                                                              })
                                         })
         statusItem.menu = makeMenu(entries)
         statusItem.button?.performClick(nil)
@@ -128,14 +132,22 @@ public final class StatusBarController: NSObject {
     }
 
     private func chooseLanguage(_ language: String?) {
-        guard let setting = languageSetting, language != setting.chosen else { return }
+        guard let setting = languageSetting else { return }
         setting.choose(language)
+        // Only ask to restart if the text would actually change
+        let next = language ?? LanguageSetting.match(Self.systemLanguages, in: Strings.languages) ?? "en"
+        guard next != Strings.language else { return }
         let message = session.isActive ? Strings.alertRestartForLanguageWhileOnMessage
                                        : Strings.alertRestartForLanguageMessage
         if Alert.ask(Strings.alertRestartForLanguageTitle, message,
                      confirm: Strings.alertRestartNow, cancel: Strings.alertLater) {
             Relaunch.now()
         }
+    }
+
+    /// The Mac's language list, without this app's own choice
+    private static var systemLanguages: [String] {
+        UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"] as? [String] ?? []
     }
 
     private func checkForUpdates() {
