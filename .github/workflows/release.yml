@@ -107,8 +107,13 @@ jobs:
                 echo "$tag is already published with its DMG; left it unchanged" >> "$GITHUB_STEP_SUMMARY" ;;
             esac
           elif grep -q "release not found" "$RUNNER_TEMP/view-error.txt"; then
-            # The header links straight to this release's DMG; --notes-file is put before the generated notes
+            # release-header.md is a template: fill in {repo} and {tag} so its first line links straight to
+            # this release's DMG, and stop if a placeholder is left. --notes-file goes before the generated notes.
             sed -e "s|{repo}|$GITHUB_REPOSITORY|g" -e "s|{tag}|$tag|g" .github/release-header.md > "$RUNNER_TEMP/release-notes.md"
+            if grep -qE '\{(repo|tag)\}' "$RUNNER_TEMP/release-notes.md"; then
+              echo "::error file=.github/release-header.md::A {repo} or {tag} placeholder was not filled in"
+              exit 1
+            fi
             gh release create "$tag" build/KeepAwake.dmg \
               --target "$SHA" --title "$tag" --generate-notes \
               --notes-file "$RUNNER_TEMP/release-notes.md"

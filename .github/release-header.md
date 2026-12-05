@@ -4,7 +4,7 @@
 
 ## Install
 
-1. Download **KeepAwake.dmg** with the link above and open it
+1. Download **KeepAwake.dmg** with the link above (or from **Assets** below) and open it
 2. Drag `KeepAwake` onto the `Applications` folder
 3. Open KeepAwake from your Applications folder
 
