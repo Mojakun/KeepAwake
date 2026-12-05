@@ -198,7 +198,37 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
         var result: UpdateChecker.ManualResult?
         e.checker.checkNow { result = $0 }
         e.fetcher.answer(.unusable)
-        #expect(result == .failed)
+        #expect(result == .unreadableRelease)
+        #expect(e.scheduler.live.map(\.interval) == [day])
+    }
+
+    @Test func manualCheckReportsARateLimit() {
+        let e = make()
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        e.fetcher.answer(.rateLimited(retryAfter: 600))
+        #expect(result == .rateLimited(until: e.clock.now.addingTimeInterval(600)))
+    }
+
+    @Test func manualCheckDuringARateLimitDoesNotAsk() {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.rateLimited(retryAfter: 7200))
+        e.clock.advance(1000)
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        #expect(e.fetcher.requests.count == 1)
+        #expect(result == .rateLimited(until: e.clock.now.addingTimeInterval(6200)))
+        // The automatic check stays at the end of the wait
+        #expect(e.scheduler.live.map(\.interval) == [7200])
+    }
+
+    @Test func aLastCheckInTheFutureDoesNotPostponeChecks() {
+        let e = make()
+        e.store.values[UpdateChecker.Key.lastCheck] = e.clock.now.addingTimeInterval(5 * 365 * day)
+        e.checker.checksAutomatically = false
+        e.checker.checksAutomatically = true
+        // Counted as checked just now: the next check is a day away, not years
         #expect(e.scheduler.live.map(\.interval) == [day])
     }
 

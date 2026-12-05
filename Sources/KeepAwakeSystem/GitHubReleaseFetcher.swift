@@ -13,7 +13,7 @@ public final class GitHubReleaseFetcher: ReleaseFetcher {
     /// - Parameter repository: `owner/name`, for example `Mojakun/KeepAwake`; nil if it isn't one
     public init?(repository: String, appVersion: String,
                  session: URLSession = URLSession(configuration: .ephemeral)) {
-        guard repository.range(of: #"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$"#, options: .regularExpression) != nil,
+        guard repository.range(of: #"^[A-Za-z0-9-]+/(?!\.\.?$)[A-Za-z0-9._-]+$"#, options: .regularExpression) != nil,
               let url = URL(string: "https://api.github.com/repos/\(repository)/releases/latest")
         else { return nil }
         self.url = url

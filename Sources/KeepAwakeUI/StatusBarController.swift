@@ -5,6 +5,7 @@ import KeepAwakeSystem
 public final class StatusBarController: NSObject {
     private let session: AwakeSession
     private let updateChecker: UpdateChecker?
+    private var isCheckingManually = false
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
     public init(session: AwakeSession, updateChecker: UpdateChecker? = nil) {
@@ -121,8 +122,11 @@ public final class StatusBarController: NSObject {
     }
 
     private func checkForUpdates() {
-        guard let checker = updateChecker else { return }
-        checker.checkNow { result in
+        // Choosing it again while a check runs would show the same alert twice
+        guard let checker = updateChecker, !isCheckingManually else { return }
+        isCheckingManually = true
+        checker.checkNow { [weak self] result in
+            self?.isCheckingManually = false
             let current = checker.currentVersion.description
             switch result {
             case .updateAvailable(let release):
@@ -133,6 +137,12 @@ public final class StatusBarController: NSObject {
                 }
             case .upToDate:
                 Alert.show(Strings.alertUpToDateTitle, Strings.alertUpToDateMessage(version: current))
+            case .rateLimited(let until):
+                let time = DateFormatter.localizedString(from: until, dateStyle: .none, timeStyle: .short)
+                Alert.show(Strings.alertUpdateCheckFailedTitle,
+                           Strings.alertUpdateCheckRateLimitedMessage(retryTime: time))
+            case .unreadableRelease:
+                Alert.show(Strings.alertUpdateCheckFailedTitle, Strings.alertUnreadableReleaseMessage)
             case .failed:
                 Alert.show(Strings.alertUpdateCheckFailedTitle, Strings.alertUpdateCheckFailedMessage)
             }

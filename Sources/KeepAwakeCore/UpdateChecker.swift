@@ -9,6 +9,10 @@ public final class UpdateChecker {
     public enum ManualResult: Equatable {
         case updateAvailable(Release)
         case upToDate
+        /// GitHub asked for a pause; ask again after this time
+        case rateLimited(until: Date)
+        /// GitHub answered, but its latest release isn't one this app can read
+        case unreadableRelease
         case failed
     }
 
@@ -79,7 +83,8 @@ public final class UpdateChecker {
     /// Call on wake: checks now if a check is due, else waits for the rest of the interval
     public func recheckSchedule() {
         guard checksAutomatically, !isChecking else { return }
-        let lastCheck = store.object(forKey: Key.lastCheck) as? Date
+        // A last check in the future (the clock was wrong then) counts as now, so it can't push checks years away
+        let lastCheck = (store.object(forKey: Key.lastCheck) as? Date).map { min($0, now()) }
         // A retry or rate-limit wait already scheduled keeps its time; otherwise a day after the last answer
         let due = pendingDue ?? lastCheck?.addingTimeInterval(Self.interval) ?? now()
         let notBefore = rateLimitWait.map { now().addingTimeInterval($0) } ?? .distantPast
@@ -99,6 +104,12 @@ public final class UpdateChecker {
     // MARK: - Checking
 
     private func check(completion: ((ManualResult) -> Void)?) {
+        if !isChecking, let wait = rateLimitWait {
+            // Still inside a rate-limit wait: don't ask GitHub, not even for a manual check
+            if completion == nil { schedule(after: wait) }
+            completion?(.rateLimited(until: now().addingTimeInterval(wait)))
+            return
+        }
         if let completion { waitingForResult.append(completion) }
         guard !isChecking else { return }
         isChecking = true
@@ -129,14 +140,14 @@ public final class UpdateChecker {
                 if checksAutomatically { schedule(after: Self.retryAfterFailure) }
             }
         case let .rateLimited(retryAfter):
-            manual = .failed
             let wait = max(retryAfter ?? Self.retryAfterFailure, 60)
             store.set(now().addingTimeInterval(wait), forKey: Key.notBefore)
+            manual = .rateLimited(until: now().addingTimeInterval(wait))
             if checksAutomatically { schedule(after: wait) }
         case .unusable:
             // Asking again soon won't change the answer, so wait the usual interval
             store.set(now(), forKey: Key.lastCheck)
-            manual = .failed
+            manual = .unreadableRelease
             if checksAutomatically { schedule(after: Self.interval + jitter()) }
         case .failed:
             manual = .failed
@@ -175,7 +186,9 @@ public final class UpdateChecker {
 
     // MARK: - Scheduling
 
-    private func schedule(after interval: TimeInterval) {
+    /// Never earlier than the end of a rate-limit wait
+    private func schedule(after requested: TimeInterval) {
+        let interval = max(requested, rateLimitWait ?? 0)
         cancelPending()
         pendingDue = now().addingTimeInterval(interval)
         pending = scheduler.schedule(after: interval) { [weak self] in

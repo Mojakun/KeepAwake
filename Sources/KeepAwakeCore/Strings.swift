@@ -66,6 +66,10 @@ public enum Strings {
     }
     public static let alertUpdateCheckFailedTitle = "Couldn't Check for Updates"
     public static let alertUpdateCheckFailedMessage = "Check your internet connection, or try again later."
+    public static func alertUpdateCheckRateLimitedMessage(retryTime: String) -> String {
+        "GitHub is limiting requests for now. Try again after \(retryTime)."
+    }
+    public static let alertUnreadableReleaseMessage = "The latest release on GitHub doesn't have a version number this app can read. Try again later."
     public static func ioKitError(code: Int32) -> String {
         String(format: "IOKit error: 0x%08x", code)
     }

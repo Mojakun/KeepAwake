@@ -19,9 +19,10 @@ private struct Offline: Error {}
     @Test func acceptsOwnerSlashName() {
         #expect(GitHubReleaseFetcher(repository: "Mojakun/KeepAwake", appVersion: "1.0.0") != nil)
         #expect(GitHubReleaseFetcher(repository: "a-b/c.d_e-f", appVersion: "1.0.0") != nil)
+        #expect(GitHubReleaseFetcher(repository: "Mojakun/.github", appVersion: "1.0.0") != nil)
     }
 
-    @Test(arguments: ["", "KeepAwake", "Mojakun/KeepAwake/extra", "../x/y", "a/b?c", "a b/c", "a/b#c"])
+    @Test(arguments: ["", "KeepAwake", "Mojakun/KeepAwake/extra", "../x/y", "a/b?c", "a b/c", "a/b#c", "a/.", "a/.."])
     func rejectsOtherRepositoryStrings(_ repository: String) {
         #expect(GitHubReleaseFetcher(repository: repository, appVersion: "1.0.0") == nil)
     }
