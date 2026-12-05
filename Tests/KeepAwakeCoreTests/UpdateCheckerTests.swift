@@ -88,12 +88,9 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
 
     @Test func newerReleaseIsAvailable() {
         let e = make()
-        var changes = 0
-        e.checker.onChange = { changes += 1 }
         e.checker.start()
         e.fetcher.answer(.release(release("1.1.0"), etag: "\"abc\""))
         #expect(e.checker.availableUpdate == release("1.1.0"))
-        #expect(changes == 1)
     }
 
     @Test(arguments: ["1.0.0", "0.9.9"])

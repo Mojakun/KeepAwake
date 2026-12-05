@@ -36,7 +36,6 @@ public final class UpdateChecker {
     public let currentVersion: SemanticVersion
     /// A release newer than the running app, if one was found
     public private(set) var availableUpdate: Release?
-    public var onChange: (() -> Void)?
 
     private let fetcher: ReleaseFetcher
     private let scheduler: Scheduler
@@ -70,7 +69,6 @@ public final class UpdateChecker {
         set {
             store.set(newValue, forKey: Key.automatic)
             if newValue { recheckSchedule() } else { cancelPending() }
-            onChange?()
         }
     }
 
@@ -161,10 +159,7 @@ public final class UpdateChecker {
     private func found(_ latest: Release) -> ManualResult {
         store.set(now(), forKey: Key.lastCheck)
         let update = latest.version > currentVersion ? latest : nil
-        if update != availableUpdate {
-            availableUpdate = update
-            onChange?()
-        }
+        availableUpdate = update
         if checksAutomatically { schedule(after: Self.interval + jitter()) }
         return update.map(ManualResult.updateAvailable) ?? .upToDate
     }

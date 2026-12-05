@@ -25,6 +25,9 @@ for arch in arm64 x86_64; do
   lipo "$APP/Contents/MacOS/KeepAwake" -verify_arch "$arch"
 done
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+# The translations (<language>.lproj); the app reads them from Contents/Resources
+mkdir -p "$APP/Contents/Resources"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 
