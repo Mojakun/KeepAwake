@@ -182,12 +182,37 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
         #expect(e.scheduler.live.map(\.interval) == [60])
     }
 
-    @Test func notModifiedWithoutACacheIsAFailure() {
+    @Test func notModifiedWithoutACacheForgetsTheETagAndRetries() {
         let e = make()
+        e.store.values[UpdateChecker.Key.etag] = "\"stale\""
         var result: UpdateChecker.ManualResult?
         e.checker.checkNow { result = $0 }
         e.fetcher.answer(.notModified)
         #expect(result == .failed)
+        #expect(e.store.values[UpdateChecker.Key.etag] == nil)
+        #expect(e.scheduler.live.map(\.interval) == [UpdateChecker.retryAfterFailure])
+    }
+
+    @Test func unusableReleaseWaitsTheUsualInterval() {
+        let e = make()
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        e.fetcher.answer(.unusable)
+        #expect(result == .failed)
+        #expect(e.scheduler.live.map(\.interval) == [day])
+    }
+
+    @Test func rateLimitIsKeptAcrossARelaunch() {
+        let store = MemoryStore()
+        let first = make(store: store)
+        first.checker.start()
+        first.fetcher.answer(.rateLimited(retryAfter: 5000))
+
+        let relaunched = make(store: store)
+        relaunched.clock.now = first.clock.now.addingTimeInterval(1000)
+        relaunched.checker.start()
+        #expect(relaunched.fetcher.requests.isEmpty)
+        #expect(relaunched.scheduler.live.map(\.interval) == [4000])
     }
 
     // MARK: Wake
@@ -210,6 +235,37 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
         e.checker.recheckSchedule()
         #expect(e.fetcher.requests.count == 2)
         #expect(e.scheduler.live.isEmpty)
+    }
+
+    @Test func wakeKeepsAFailureRetry() {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        e.scheduler.fireNext()
+        e.fetcher.answer(.failed)
+        e.clock.advance(600)
+        e.checker.recheckSchedule()
+        #expect(e.fetcher.waiting == 0)
+        #expect(e.scheduler.live.map(\.interval) == [UpdateChecker.retryAfterFailure - 600])
+    }
+
+    @Test func wakeRespectsARateLimitWait() {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.rateLimited(retryAfter: 3 * 3600))
+        e.clock.advance(3600)
+        e.checker.recheckSchedule()
+        #expect(e.fetcher.waiting == 0)
+        #expect(e.scheduler.live.map(\.interval) == [TimeInterval(2 * 3600)])
+    }
+
+    @Test func wakeWithoutAnyAnswerYetChecks() {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.failed)
+        e.clock.advance(UpdateChecker.retryAfterFailure + 1)
+        e.checker.recheckSchedule()
+        #expect(e.fetcher.requests.count == 2)
     }
 
     @Test func wakeWhileCheckingDoesNothing() {

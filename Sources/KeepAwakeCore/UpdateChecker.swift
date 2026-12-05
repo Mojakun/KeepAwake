@@ -25,6 +25,8 @@ public final class UpdateChecker {
         static let etag = "updateCheck.etag"
         static let latestVersion = "updateCheck.latestVersion"
         static let latestURL = "updateCheck.latestURL"
+        /// Set by a rate limit: no automatic check before this time, even after a relaunch
+        static let notBefore = "updateCheck.notBefore"
     }
 
     public let currentVersion: SemanticVersion
@@ -38,6 +40,8 @@ public final class UpdateChecker {
     private let now: () -> Date
     private let jitter: () -> TimeInterval
     private var pending: Cancellable?
+    /// When the scheduled check is due, so a wake doesn't move a retry or a rate-limit wait
+    private var pendingDue: Date?
     private var isChecking = false
     private var waitingForResult: [(ManualResult) -> Void] = []
 
@@ -69,17 +73,17 @@ public final class UpdateChecker {
     /// Call once on launch
     public func start() {
         guard checksAutomatically else { return }
-        check(completion: nil)
+        if let wait = rateLimitWait { schedule(after: wait) } else { check(completion: nil) }
     }
 
     /// Call on wake: checks now if a check is due, else waits for the rest of the interval
     public func recheckSchedule() {
         guard checksAutomatically, !isChecking else { return }
-        guard let last = store.object(forKey: Key.lastCheck) as? Date else {
-            check(completion: nil)
-            return
-        }
-        let remaining = last.addingTimeInterval(Self.interval).timeIntervalSince(now())
+        let lastCheck = store.object(forKey: Key.lastCheck) as? Date
+        // A retry or rate-limit wait already scheduled keeps its time; otherwise a day after the last answer
+        let due = pendingDue ?? lastCheck?.addingTimeInterval(Self.interval) ?? now()
+        let notBefore = rateLimitWait.map { now().addingTimeInterval($0) } ?? .distantPast
+        let remaining = max(due, notBefore).timeIntervalSince(now())
         if remaining <= 0 {
             check(completion: nil)
         } else {
@@ -116,10 +120,24 @@ public final class UpdateChecker {
             store.set(release.pageURL.absoluteString, forKey: Key.latestURL)
             manual = found(release)
         case .notModified:
-            manual = cachedRelease.map(found) ?? .failed
+            if let cached = cachedRelease {
+                manual = found(cached)
+            } else {
+                // Nothing to reuse: forget the ETag so the next check gets the release again
+                store.set(nil, forKey: Key.etag)
+                manual = .failed
+                if checksAutomatically { schedule(after: Self.retryAfterFailure) }
+            }
         case let .rateLimited(retryAfter):
             manual = .failed
-            if checksAutomatically { schedule(after: max(retryAfter ?? Self.retryAfterFailure, 60)) }
+            let wait = max(retryAfter ?? Self.retryAfterFailure, 60)
+            store.set(now().addingTimeInterval(wait), forKey: Key.notBefore)
+            if checksAutomatically { schedule(after: wait) }
+        case .unusable:
+            // Asking again soon won't change the answer, so wait the usual interval
+            store.set(now(), forKey: Key.lastCheck)
+            manual = .failed
+            if checksAutomatically { schedule(after: Self.interval + jitter()) }
         case .failed:
             manual = .failed
             if checksAutomatically { schedule(after: Self.retryAfterFailure) }
@@ -140,6 +158,13 @@ public final class UpdateChecker {
         return update.map(ManualResult.updateAvailable) ?? .upToDate
     }
 
+    /// Seconds left of a rate-limit wait, if one is running
+    private var rateLimitWait: TimeInterval? {
+        guard let notBefore = store.object(forKey: Key.notBefore) as? Date else { return nil }
+        let wait = notBefore.timeIntervalSince(now())
+        return wait > 0 ? wait : nil
+    }
+
     private var cachedRelease: Release? {
         guard let v = store.object(forKey: Key.latestVersion) as? String,
               let version = SemanticVersion(v),
@@ -152,8 +177,10 @@ public final class UpdateChecker {
 
     private func schedule(after interval: TimeInterval) {
         cancelPending()
+        pendingDue = now().addingTimeInterval(interval)
         pending = scheduler.schedule(after: interval) { [weak self] in
             self?.pending = nil
+            self?.pendingDue = nil
             self?.check(completion: nil)
         }
     }
@@ -161,5 +188,6 @@ public final class UpdateChecker {
     private func cancelPending() {
         pending?.cancel()
         pending = nil
+        pendingDue = nil
     }
 }

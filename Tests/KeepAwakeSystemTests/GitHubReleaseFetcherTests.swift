@@ -38,7 +38,7 @@ private struct Offline: Error {}
         let result = GitHubReleaseFetcher.result(
             data: body(tag: "nightly", url: "https://github.com/Mojakun/KeepAwake/releases/tag/nightly"),
             response: response(200), error: nil)
-        #expect(result == .failed)
+        #expect(result == .unusable)
     }
 
     @Test(arguments: ["http://github.com/Mojakun/KeepAwake/releases/tag/v1.1.0",
@@ -48,7 +48,7 @@ private struct Offline: Error {}
     func onlyOpensReleasePagesOnGitHub(_ page: String) {
         let result = GitHubReleaseFetcher.result(data: body(tag: "v1.1.0", url: page),
                                                  response: response(200), error: nil)
-        #expect(result == .failed)
+        #expect(result == .unusable)
     }
 
     @Test func notModified() {
@@ -67,8 +67,17 @@ private struct Offline: Error {}
         #expect(result == .rateLimited(retryAfter: 600))
     }
 
-    @Test func forbiddenWithoutATime() {
-        #expect(GitHubReleaseFetcher.result(data: nil, response: response(403), error: nil) == .rateLimited(retryAfter: nil))
+    @Test func forbiddenWithRetryAfterIsARateLimit() {
+        let result = GitHubReleaseFetcher.result(data: nil, response: response(403, ["Retry-After": "60"]), error: nil)
+        #expect(result == .rateLimited(retryAfter: 60))
+    }
+
+    @Test func otherForbiddenIsAFailure() {
+        #expect(GitHubReleaseFetcher.result(data: nil, response: response(403), error: nil) == .failed)
+    }
+
+    @Test func tooManyRequestsWithoutATime() {
+        #expect(GitHubReleaseFetcher.result(data: nil, response: response(429), error: nil) == .rateLimited(retryAfter: nil))
     }
 
     @Test(arguments: [404, 500, 502])

@@ -65,7 +65,7 @@ public enum Strings {
         "KeepAwake \(version) is the latest version."
     }
     public static let alertUpdateCheckFailedTitle = "Couldn't Check for Updates"
-    public static let alertUpdateCheckFailedMessage = "Check your internet connection and try again later."
+    public static let alertUpdateCheckFailedMessage = "Check your internet connection, or try again later."
     public static func ioKitError(code: Int32) -> String {
         String(format: "IOKit error: 0x%08x", code)
     }

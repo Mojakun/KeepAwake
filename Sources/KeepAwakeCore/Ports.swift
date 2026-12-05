@@ -36,6 +36,8 @@ public enum ReleaseFetchResult: Equatable, Sendable {
     case notModified
     /// The server asked to wait; `retryAfter` in seconds, if it said how long
     case rateLimited(retryAfter: TimeInterval?)
+    /// The server answered, but the latest release can't be used (e.g. its tag isn't MAJOR.MINOR.PATCH)
+    case unusable
     case failed
 }
 

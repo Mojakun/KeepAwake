@@ -44,17 +44,22 @@ public final class GitHubReleaseFetcher: ReleaseFetcher {
                 let tag_name: String
                 let html_url: String
             }
-            guard let data, let body = try? JSONDecoder().decode(Body.self, from: data),
-                  let version = SemanticVersion(body.tag_name),
+            guard let data, let body = try? JSONDecoder().decode(Body.self, from: data) else { return .failed }
+            guard let version = SemanticVersion(body.tag_name),
                   let page = URL(string: body.html_url),
                   page.scheme == "https", page.host == "github.com"
-            else { return .failed }
+            else { return .unusable }
             return .release(Release(version: version, pageURL: page),
                             etag: http.value(forHTTPHeaderField: "ETag"))
         case 304:
             return .notModified
-        case 403, 429:
+        case 429:
             return .rateLimited(retryAfter: retryAfter(http, now: now))
+        case 403:
+            // A 403 is only a rate limit when GitHub says so; otherwise it is an ordinary failure
+            let limited = http.value(forHTTPHeaderField: "Retry-After") != nil
+                || http.value(forHTTPHeaderField: "X-RateLimit-Remaining") == "0"
+            return limited ? .rateLimited(retryAfter: retryAfter(http, now: now)) : .failed
         default:
             return .failed
         }
