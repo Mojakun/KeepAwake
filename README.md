@@ -9,7 +9,7 @@ It cannot prevent sleep when you close the lid or put the Mac to sleep yourself 
 
 ## Download
 
-Download `KeepAwake.dmg` from the [latest release](https://github.com/Mojakun/KeepAwake/releases/latest), open it and drag `KeepAwake` onto the `Applications` folder.
+**[⬇ Download KeepAwake.dmg](https://github.com/Mojakun/KeepAwake/releases/latest/download/KeepAwake.dmg)** (latest version), open it and drag `KeepAwake` onto the `Applications` folder. Release notes: [latest release](https://github.com/Mojakun/KeepAwake/releases/latest).
 
 The app is not notarized by Apple, so macOS blocks it the first time ("Apple could not verify…" on macOS 15 and later, "can't be opened…" on macOS 13 and 14). Close that dialog, then open **System Settings → Privacy & Security** and click **Open Anyway**. The release notes have step-by-step instructions.
 
