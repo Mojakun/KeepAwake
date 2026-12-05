@@ -10,10 +10,13 @@ private let sectionNames = [
     "de": "Deutsch", "fr": "Français", "pt-BR": "Português (Brasil)", "it": "Italiano",
 ]
 
-@Suite struct ReleaseNotesTests {
-    private let header = try! String(contentsOf: root.appendingPathComponent(".github/release-header.md"), encoding: .utf8)
+private func releaseHeader() throws -> String {
+    try String(contentsOf: root.appendingPathComponent(".github/release-header.md"), encoding: .utf8)
+}
 
+@Suite struct ReleaseNotesTests {
     @Test func everyLanguageOfTheAppHasInstallSteps() throws {
+        let header = try releaseHeader()
         let languages = try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("Resources").path)
             .filter { $0.hasSuffix(".lproj") }.map { String($0.dropLast(".lproj".count)) }
             .filter { $0 != "en" }
@@ -27,13 +30,14 @@ private let sectionNames = [
         }
     }
 
-    @Test func sectionsRenderAsMarkdown() {
+    @Test func sectionsRenderAsMarkdown() throws {
+        let header = try releaseHeader()
         // GitHub only renders Markdown inside <details> after a blank line, and each section must be closed
         let opened = header.components(separatedBy: "<details>").count - 1
         let closed = header.components(separatedBy: "</details>").count - 1
         #expect(opened == sectionNames.count)
         #expect(opened == closed)
-        let regex = try! NSRegularExpression(pattern: #"</summary>\n(?!\n)"#)
+        let regex = try NSRegularExpression(pattern: #"</summary>\n(?!\n)"#)
         #expect(regex.numberOfMatches(in: header, range: NSRange(header.startIndex..., in: header)) == 0)
     }
 }

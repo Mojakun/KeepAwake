@@ -73,7 +73,7 @@ To update, repeat these steps with the new DMG and replace the app. If you use *
 
 运行时菜单栏中会出现一个杯子图标。需要 macOS 13 或更高版本，支持 Intel 和 Apple 芯片。
 
-更新时，用新的 DMG 重复以上步骤并替换应用。如果使用了**登录时打开**，请在之后的菜单中检查，如需批准请重新注册。
+更新时，用新的 DMG 重复以上步骤并替换应用。如果使用了**登录时打开**，之后请在菜单中检查，如需批准请重新注册。
 
 </details>
 
@@ -96,7 +96,7 @@ To update, repeat these steps with the new DMG and replace the app. If you use *
 
 執行時選單列中會出現一個杯子圖像。需要 macOS 13 以上，支援 Intel 和 Apple 晶片。
 
-更新時，用新的 DMG 重複以上步驟並取代 App。如果使用了**登入時打開**，請在之後的選單中確認，如需核准請重新登記。
+更新時，用新的 DMG 重複以上步驟並取代 App。如果使用了**登入時打開**，之後請在選單中確認，如需核准請重新登記。
 
 </details>
 
@@ -109,7 +109,7 @@ To update, repeat these steps with the new DMG and replace the app. If you use *
 
 **처음 실행할 때: macOS가 열지 못하게 하면**
 
-이 앱은 Apple의 서명과 공증을 받지 않았기 때문에 처음 열 때 macOS가 차단합니다. Apple이 악성 코드 여부를 확인할 수 없다거나 앱을 열 수 없다는 대화상자가 표시됩니다.
+이 앱은 Apple의 서명과 공증을 받지 않았기 때문에 처음 열 때 macOS가 차단합니다. macOS 15 이상에서는 Apple이 “KeepAwake”에 악성 코드가 없는지 확인할 수 없다는 대화상자가, macOS 13·14에서는 “KeepAwake”를 열 수 없다는 대화상자가 표시됩니다.
 
 1. **완료**(또는 **취소**)로 대화상자를 닫습니다
 2. **시스템 설정 → 개인정보 보호 및 보안**을 열고 아래로 스크롤한 다음, KeepAwake에 관한 메시지 옆의 **그래도 열기**를 클릭합니다
@@ -149,7 +149,7 @@ Para actualizar, repite estos pasos con el nuevo DMG y reemplaza la app. Si usas
 <details>
 <summary><b>Deutsch</b> — Installation</summary>
 
-1. Lade **KeepAwake.dmg** über den Link oben (oder unten unter **Assets**) und öffne es
+1. Lade **KeepAwake.dmg** über den Link oben (oder unten unter **Assets**) herunter und öffne es
 2. Ziehe `KeepAwake` in den Ordner `Applications` (Programme)
 3. Öffne KeepAwake aus dem Programme-Ordner
 
@@ -180,7 +180,7 @@ Zum Aktualisieren wiederhole diese Schritte mit dem neuen DMG und ersetze die Ap
 
 L’app n’est ni signée ni notarisée par Apple, donc macOS la bloque la première fois. Vous verrez « Apple n’a pas pu vérifier… » sur macOS 15 et ultérieur, ou « impossible d’ouvrir… » sur macOS 13 et 14.
 
-1. Fermez la fenêtre avec **OK** (ou **Annuler**)
+1. Fermez la fenêtre avec **Terminé** (ou **Annuler**)
 2. Ouvrez **Réglages Système → Confidentialité et sécurité**, faites défiler vers le bas et cliquez sur **Ouvrir quand même** à côté du message concernant KeepAwake
 3. Cliquez à nouveau sur **Ouvrir quand même** dans la confirmation (saisissez votre mot de passe si demandé)
 
@@ -224,7 +224,7 @@ Para atualizar, repita estes passos com o novo DMG e substitua o app. Se você u
 
 **Primo avvio: se macOS non la apre**
 
-L’app non è firmata né autenticata da Apple, quindi macOS la blocca la prima volta. Compare un messaggio che dice che Apple non può verificare l’assenza di malware, o che l’app non può essere aperta.
+L’app non è firmata né autenticata da Apple, quindi macOS la blocca la prima volta. Su macOS 15 e successivi compare un messaggio che dice che Apple non può verificare che “KeepAwake” sia privo di malware; su macOS 13 e 14, che “KeepAwake” non può essere aperta.
 
 1. Chiudi la finestra con **Fine** (o **Annulla**)
 2. Apri **Impostazioni di Sistema → Privacy e sicurezza**, scorri verso il basso e fai clic su **Apri comunque** accanto al messaggio su KeepAwake
