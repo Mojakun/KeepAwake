@@ -1,6 +1,6 @@
 # On a staging → main pull request:
 #   - while it is open: check that the version in Info.plist can be released
-#   - once merged: run the tests, then create the v<version> tag and GitHub Release,
+#   - once merged: run the tests, then create the v<version> tag and GitHub Release with the DMG,
 #                  and open a main → staging sync pull request
 name: Release
 
@@ -48,6 +48,8 @@ jobs:
       github.event.pull_request.head.ref == 'staging' &&
       github.event.pull_request.head.repo.full_name == github.repository
     uses: ./.github/workflows/test.yml
+    with:
+      upload-dmg: true
 
   release:
     needs: test-after-merge
@@ -59,7 +61,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
-      - name: Create the tag and GitHub Release
+      # Publish the DMG the tests built and checked instead of building it again
+      - uses: actions/download-artifact@v8
+        with:
+          name: KeepAwake-dmg
+          path: build
+      - name: Create the tag and GitHub Release with the DMG
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.merge_commit_sha }}
@@ -88,10 +95,25 @@ jobs:
               echo "::error::A release $tag already exists, targeting $existing instead of this merge ($SHA). Delete that draft and re-run, or bump the version"
               exit 1
             fi
-            gh release edit "$tag" --draft=false
-            echo "$tag already exists for this merge; made sure it is published" >> "$GITHUB_STEP_SUMMARY"
+            # Never replace the DMG of a published release: people may already have downloaded it,
+            # and an ad-hoc signed rebuild is a different binary. Only finish a draft or add a missing DMG.
+            state=$(gh release view "$tag" --json isDraft,assets --jq '"\(.isDraft) \(any(.assets[]; .name == "KeepAwake.dmg"))"')
+            case "$state" in
+              "true "*)
+                gh release upload "$tag" build/KeepAwake.dmg --clobber
+                gh release edit "$tag" --draft=false
+                echo "Finished the draft release $tag for this merge" >> "$GITHUB_STEP_SUMMARY" ;;
+              "false false")
+                gh release upload "$tag" build/KeepAwake.dmg
+                echo "Added the missing DMG to the published release $tag" >> "$GITHUB_STEP_SUMMARY" ;;
+              *)
+                echo "$tag is already published with its DMG; left it unchanged" >> "$GITHUB_STEP_SUMMARY" ;;
+            esac
           elif grep -q "release not found" "$RUNNER_TEMP/view-error.txt"; then
-            gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes
+            # --notes-file is put before the generated notes
+            gh release create "$tag" build/KeepAwake.dmg \
+              --target "$SHA" --title "$tag" --generate-notes \
+              --notes-file .github/release-header.md
           else
             cat "$RUNNER_TEMP/view-error.txt" >&2
             exit 1

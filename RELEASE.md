@@ -66,7 +66,7 @@ If `check-version` fails, go back to step 1.
 Merge with **Create a merge commit**. After the merge, GitHub Actions:
 
 1. runs the tests again
-2. creates the `v<version>` tag and GitHub Release
+2. creates the `v<version>` tag and GitHub Release, with `KeepAwake.dmg` and install instructions attached
 3. opens a main → staging pull request, "Sync main into staging"
 
 The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
