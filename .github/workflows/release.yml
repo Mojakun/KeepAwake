@@ -83,17 +83,17 @@ jobs:
             ./scripts/check-version.sh
           fi
           # On a re-run the release may already exist. Only accept it if it was made from this merge commit.
-          if existing=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish 2>view-error.txt); then
+          if existing=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish 2>"$RUNNER_TEMP/view-error.txt"); then
             if [ -z "$tag_sha" ] && [ "$existing" != "$SHA" ]; then
               echo "::error::A release $tag already exists, targeting $existing instead of this merge ($SHA). Delete that draft and re-run, or bump the version"
               exit 1
             fi
             gh release edit "$tag" --draft=false
             echo "$tag already exists for this merge; made sure it is published" >> "$GITHUB_STEP_SUMMARY"
-          elif grep -q "release not found" view-error.txt; then
+          elif grep -q "release not found" "$RUNNER_TEMP/view-error.txt"; then
             gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes
           else
-            cat view-error.txt >&2
+            cat "$RUNNER_TEMP/view-error.txt" >&2
             exit 1
           fi
 
