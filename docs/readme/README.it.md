@@ -14,11 +14,11 @@ Non può impedire lo stop quando chiudi il coperchio o metti tu stesso il Mac in
 
 **[⬇ Scarica KeepAwake.dmg](https://github.com/Mojakun/KeepAwake/releases/latest/download/KeepAwake.dmg)** (ultima versione), aprilo e trascina `KeepAwake` nella cartella `Applications` (Applicazioni). Note di rilascio: [ultima versione](https://github.com/Mojakun/KeepAwake/releases/latest).
 
-L’app non è autenticata da Apple, quindi macOS la blocca la prima volta («Apple non è riuscita a verificare…» su macOS 15 e successivi, «impossibile aprire…» su macOS 13 e 14). Chiudi la finestra, apri **Impostazioni di Sistema → Privacy e sicurezza** e fai clic su **Apri comunque**. Le note di rilascio contengono le istruzioni passo passo.
+L’app non è autenticata da Apple, quindi macOS la blocca la prima volta (compare un messaggio che dice che Apple non può verificare l’assenza di malware). Chiudi la finestra, apri **Impostazioni di Sistema → Privacy e sicurezza** e fai clic su **Apri comunque**. Le note di rilascio contengono le istruzioni passo passo.
 
 ### Aggiornamenti
 
-KeepAwake controlla se c’è una nuova versione all’avvio e poi circa una volta al giorno. Se c’è, il menu la segnala; selezionandola si apre la pagina della versione, da cui scarichi il nuovo DMG e sostituisci l’app. Puoi anche cercare aggiornamenti manualmente dal menu o disattivare il controllo automatico.
+KeepAwake controlla se c’è una nuova versione all’avvio e poi circa una volta al giorno. Se c’è, il menu mostra **Aggiornamento disponibile: versione x.y.z…**; selezionandolo si apre la pagina della versione, da cui scarichi il nuovo DMG e sostituisci l’app. Puoi anche scegliere **Verifica aggiornamenti…** o disattivare **Verifica automaticamente gli aggiornamenti**.
 
 Per controllare, l’app chiede all’API di GitHub (`api.github.com`) l’ultima versione di questo repository. Non invia nulla su di te o sul tuo Mac, ma GitHub vede l’indirizzo IP della richiesta, come qualsiasi sito web.
 

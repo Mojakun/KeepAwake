@@ -18,7 +18,7 @@ O app não é notarizado pela Apple, então o macOS o bloqueia na primeira vez (
 
 ### Atualizações
 
-O KeepAwake verifica se há uma nova versão ao iniciar e cerca de uma vez por dia depois disso. Quando há, o menu mostra um aviso; ao escolhê-lo, a página da versão é aberta para você baixar o novo DMG e substituir o app. Você também pode buscar atualizações manualmente pelo menu ou desativar a verificação automática.
+O KeepAwake verifica se há uma nova versão ao iniciar e cerca de uma vez por dia depois disso. Quando há, o menu mostra **Atualização Disponível: Versão x.y.z…**; ao escolher, a página da versão é aberta para você baixar o novo DMG e substituir o app. Você também pode escolher **Buscar Atualizações…** ou desativar **Buscar Atualizações Automaticamente**.
 
 Para verificar, o app consulta a API do GitHub (`api.github.com`) sobre a versão mais recente deste repositório. Ele não envia nada sobre você ou seu Mac, mas o GitHub vê o endereço IP da solicitação, como qualquer site.
 

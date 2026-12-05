@@ -6,7 +6,7 @@
 Eine macOS-Menüleisten-App, die verhindert, dass dein Mac in den Ruhezustand wechselt.
 
 - Klicken: Ruhezustand-Verhinderung ein / aus
-- Rechtsklick (oder Wahl- / Ctrl-Klick): Menü — für eine bestimmte Zeit einschalten, dauerhaft eingeschaltet lassen, bei der Anmeldung öffnen, nach Updates suchen, beenden
+- Rechtsklick (oder Wahl- / Control-Klick): Menü — für eine bestimmte Zeit einschalten, dauerhaft eingeschaltet lassen, bei der Anmeldung öffnen, nach Updates suchen, beenden
 
 Den Ruhezustand beim Schließen des Deckels oder wenn du den Mac selbst in den Ruhezustand versetzt, kann die App nicht verhindern (eine Einschränkung von macOS).
 
@@ -18,7 +18,7 @@ Die App ist nicht von Apple notarisiert, daher blockiert macOS sie beim ersten �
 
 ### Updates
 
-KeepAwake sucht beim Start und danach etwa einmal täglich nach einer neuen Version. Gibt es eine, zeigt das Menü sie an; wählst du sie aus, öffnet sich die Versionsseite, auf der du das neue DMG lädst und die App ersetzt. Du kannst auch im Menü manuell nach Updates suchen oder die automatische Suche ausschalten.
+KeepAwake sucht beim Start und danach etwa einmal täglich nach einer neuen Version. Gibt es eine, zeigt das Menü **Update verfügbar: Version x.y.z …**; wählst du das aus, öffnet sich die Versionsseite, auf der du das neue DMG lädst und die App ersetzt. Du kannst auch **Nach Updates suchen …** wählen oder **Automatisch nach Updates suchen** ausschalten.
 
 Dazu fragt die App die GitHub-API (`api.github.com`) nach der neuesten Version dieses Repositorys. Sie sendet nichts über dich oder deinen Mac, aber GitHub sieht – wie jede Website – die IP-Adresse der Anfrage.
 

@@ -18,7 +18,7 @@ La app no está notarizada por Apple, así que macOS la bloquea la primera vez (
 
 ### Actualizaciones
 
-KeepAwake busca una versión nueva al iniciarse y aproximadamente una vez al día después. Cuando hay una, el menú lo indica; al elegirlo se abre la página de la versión, donde descargas el nuevo DMG y reemplazas la app. También puedes buscar actualizaciones manualmente desde el menú o desactivar la búsqueda automática.
+KeepAwake busca una versión nueva al iniciarse y aproximadamente una vez al día después. Cuando hay una, el menú muestra **Actualización disponible: versión x.y.z…**; al elegirlo se abre la página de la versión, donde descargas el nuevo DMG y reemplazas la app. También puedes elegir **Buscar actualizaciones…** o desactivar **Buscar actualizaciones automáticamente**.
 
 Para comprobarlo, la app consulta a la API de GitHub (`api.github.com`) la última versión de este repositorio. No envía nada sobre ti ni sobre tu Mac, pero GitHub ve la dirección IP de la solicitud, como cualquier sitio web.
 
