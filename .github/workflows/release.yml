@@ -1,0 +1,131 @@
+# On a staging → main pull request:
+#   - while it is open: check that the version in Info.plist can be released
+#   - once merged: run the tests, then create the v<version> tag and GitHub Release,
+#                  and open a main → staging sync pull request
+name: Release
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited, closed]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # Unlike the implicit default, an explicit bash shell runs with -o pipefail
+    shell: bash
+
+concurrency:
+  # Keep the post-merge run in its own group so that editing the merged PR can't cancel it
+  group: release-${{ github.event.pull_request.number }}-${{ github.event.action == 'closed' }}
+
+jobs:
+  check-version:
+    if: github.event.action != 'closed' && github.event.pull_request.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only staging may be merged into main
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_REF" != staging ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Pull requests into main must come from this repository's staging branch"
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Check the version
+        run: ./scripts/check-version.sh
+
+  test-after-merge:
+    if: >-
+      github.event.action == 'closed' && github.event.pull_request.merged &&
+      github.event.pull_request.head.ref == 'staging' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/test.yml
+
+  release:
+    needs: test-after-merge
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
+      - name: Create the tag and GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          version=$(python3 -c "import plistlib; print(plistlib.load(open('Resources/Info.plist', 'rb')).get('CFBundleShortVersionString', ''))")
+          if ! [[ "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Invalid CFBundleShortVersionString: $version"
+            exit 1
+          fi
+          tag="v$version"
+          # The tag must not already point to another commit (e.g. a release was deleted but its tag kept)
+          # For an annotated tag use the peeled ("^{}") line, which is the commit it points to
+          tag_sha=$(git ls-remote --tags origin "refs/tags/$tag" "refs/tags/$tag^{}" |
+            awk '/\^\{\}$/ { peeled = $1 } !/\^\{\}$/ { plain = $1 } END { print (peeled != "") ? peeled : plain }')
+          if [ -n "$tag_sha" ] && [ "$tag_sha" != "$SHA" ]; then
+            echo "::error::$tag already exists for another commit ($tag_sha). Bump the version and release again"
+            exit 1
+          fi
+          if [ -z "$tag_sha" ]; then
+            # Check again now: another release may have happened after the pull request was checked
+            ./scripts/check-version.sh
+          fi
+          # On a re-run the release may already exist. Only accept it if it was made from this merge commit.
+          if existing=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish 2>"$RUNNER_TEMP/view-error.txt"); then
+            if [ -z "$tag_sha" ] && [ "$existing" != "$SHA" ]; then
+              echo "::error::A release $tag already exists, targeting $existing instead of this merge ($SHA). Delete that draft and re-run, or bump the version"
+              exit 1
+            fi
+            gh release edit "$tag" --draft=false
+            echo "$tag already exists for this merge; made sure it is published" >> "$GITHUB_STEP_SUMMARY"
+          elif grep -q "release not found" "$RUNNER_TEMP/view-error.txt"; then
+            gh release create "$tag" --target "$SHA" --title "$tag" --generate-notes
+          else
+            cat "$RUNNER_TEMP/view-error.txt" >&2
+            exit 1
+          fi
+
+  sync:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # gh is given --repo, but run it inside a checkout so it never depends on a local repository being absent.
+      # Check out the merge commit: the pull request's merge ref may be gone once it is merged.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+      - name: Open a main → staging sync pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base staging --head main --state open --json url --jq '.[0].url')
+          if [ -n "$open" ]; then
+            echo "A sync pull request is already open: $open" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          ahead=$(gh api "repos/$GITHUB_REPOSITORY/compare/staging...main" --jq .ahead_by)
+          if [ "$ahead" = 0 ]; then
+            echo "staging already contains main; no sync needed" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          url=$(gh pr create -R "$GITHUB_REPOSITORY" --base staging --head main \
+            --title "Sync main into staging" \
+            --body "Brings the release merge commit on main back into staging.
+
+          Merge with **Create a merge commit** (Squash or Rebase would make the staging and main histories diverge).")
+          echo "Opened the sync pull request: $url" >> "$GITHUB_STEP_SUMMARY"

@@ -28,7 +28,14 @@ This installs `~/Applications/KeepAwake.app` and launches it.
 swift test
 ```
 
-GitHub Actions runs the tests on every pull request and on every push to `staging`.
+GitHub Actions runs the tests on every pull request (except the sync pull requests it opens itself) and on every push to `staging`.
+
+## Branches and releases
+
+- Work happens on branches cut from `staging` (`feature/xxx`, `fix/xxx`, ...), merged into `staging` through pull requests
+- A release is a `staging` → `main` pull request. Merging it creates the `v<version>` tag and GitHub Release, and opens a pull request that syncs `main` back into `staging`
+
+See [RELEASE.md](RELEASE.md) for the full steps.
 
 ## Project layout
 
@@ -40,6 +47,7 @@ GitHub Actions runs the tests on every pull request and on every push to `stagin
 | `Sources/KeepAwake` | App entry point that wires everything together |
 | `Resources/Info.plist` | App metadata |
 | `scripts/build.sh` | Builds the .app and installs it |
+| `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
 
 ## Localization
 

@@ -1,0 +1,88 @@
+# Releasing
+
+## Branches
+
+| Branch | Purpose |
+|---|---|
+| `staging` | Integration branch. Work branches are merged here |
+| `main` | Released code. Only updated by merging `staging` through a pull request (merge commits only) |
+
+## Repository setup
+
+The release automation expects these GitHub settings:
+
+- **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the `Release` workflow cannot open the sync pull request.
+- **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required.
+- **Rules for `staging`**: no deletion or force pushes.
+- **Settings → General → Pull Requests**: "Automatically delete head branches" is off, so `staging` survives the release merge. (The `staging` rule also protects it.)
+
+## Day-to-day work
+
+Branch off `staging` with a name that says what the change is (for example `feature/timer-menu` or `fix/wake-recheck`).
+
+```sh
+git switch staging
+git pull
+git switch -c feature/xxx
+# make changes and commit
+git push -u origin feature/xxx
+gh pr create --base staging --title "What this does" --body ""
+```
+
+The tests run on the pull request. Merge it once they pass (squash or merge commit are both fine).
+
+## Making a release
+
+### 1. Bump the version
+
+Versions follow [Semantic Versioning](https://semver.org): `MAJOR.MINOR.PATCH`, always three numbers.
+
+On a work branch (for example `release/1.1.0`), set both of these keys in `Resources/Info.plist` to the new version, then merge it into `staging` through a pull request. They must match, or the version check fails.
+
+```xml
+<key>CFBundleShortVersionString</key><string>1.0.0</string>
+<key>CFBundleVersion</key><string>1.0.0</string>
+```
+
+- Bug fixes only: bump PATCH (`1.0.0` → `1.0.1`)
+- New features that keep existing behavior: bump MINOR and reset PATCH (`1.0.1` → `1.1.0`)
+- Changes that break existing behavior: bump MAJOR and reset the rest (`1.1.0` → `2.0.0`)
+
+### 2. Open a staging → main pull request
+
+```sh
+gh pr create --base main --head staging --title "Release to main" --body ""
+```
+
+Wait until both checks pass:
+
+- `test`: the tests
+- `check-version`: the version can be released (fails if it is not `MAJOR.MINOR.PATCH`, the two keys differ, was already released (a `v<version>` tag exists), or is older than the latest release)
+
+If `check-version` fails, go back to step 1.
+
+### 3. Merge it
+
+Merge with **Create a merge commit**. After the merge, GitHub Actions:
+
+1. runs the tests again
+2. creates the `v<version>` tag and GitHub Release
+3. opens a main → staging pull request, "Sync main into staging"
+
+The release is done when the `Release` workflow is green in the Actions tab. Wait for it before merging the next release: until the tag exists, the next release pull request can still pass `check-version` with the same version.
+
+### 4. Merge the sync pull request
+
+Merge "Sync main into staging" with **Create a merge commit** (not squash or rebase). Its checks don't run: GitHub doesn't start workflows for pull requests opened by GitHub Actions. That is fine, because it only brings back the merge commit that was already tested. Then update your local `staging`:
+
+```sh
+git switch staging
+git pull
+```
+
+## Troubleshooting
+
+- **The tests failed after the merge and no tag was created**: open the failed `Release` run in the Actions tab and fix the cause. If it was a flaky failure, use "Re-run failed jobs"; the tag and release are created when it passes.
+- **The release failed because `v<version>` already exists for another commit, or is older than the latest release** (for example, a newer version was released before a failed run was re-run): re-running fails the same way. Bump the version on a work branch, merge it into `staging`, and merge the next release pull request.
+- **No sync pull request was opened**: the sync pull request is only opened after the release succeeds. If the `Release` run failed, fix that first.
+- **Opening the sync pull request failed**: check the `sync` job of the `Release` run. To open it by hand: `gh pr create --base staging --head main --title "Sync main into staging" --body ""`
