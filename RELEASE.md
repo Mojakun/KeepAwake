@@ -57,7 +57,7 @@ gh pr create --base main --head staging --title "Release to main" --body ""
 Wait until both checks pass:
 
 - `test`: the tests
-- `check-version`: the version can be released (fails if it is not `MAJOR.MINOR.PATCH`, was not bumped, the two keys differ, was already released, or is older than the latest release)
+- `check-version`: the version can be released (fails if it is not `MAJOR.MINOR.PATCH`, the two keys differ, was already released (a `v<version>` tag exists), or is older than the latest release)
 
 If `check-version` fails, go back to step 1.
 
@@ -83,6 +83,6 @@ git pull
 ## Troubleshooting
 
 - **The tests failed after the merge and no tag was created**: open the failed `Release` run in the Actions tab and fix the cause. If it was a flaky failure, use "Re-run failed jobs"; the tag and release are created when it passes.
-- **The release failed because `v<version>` already exists for another commit**: re-running fails the same way. Bump the version on a work branch, merge it into `staging`, and merge the next release pull request.
+- **The release failed because `v<version>` already exists for another commit, or is older than the latest release** (for example, a newer version was released before a failed run was re-run): re-running fails the same way. Bump the version on a work branch, merge it into `staging`, and merge the next release pull request.
 - **No sync pull request was opened**: the sync pull request is only opened after the release succeeds. If the `Release` run failed, fix that first.
 - **Opening the sync pull request failed**: check the `sync` job of the `Release` run. To open it by hand: `gh pr create --base staging --head main --title "Sync main into staging" --body ""`

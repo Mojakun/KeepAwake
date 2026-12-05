@@ -40,7 +40,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
       - name: Check the version
-        run: ./scripts/check-version.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        run: ./scripts/check-version.sh
 
   test-after-merge:
     if: >-
@@ -80,7 +80,7 @@ jobs:
           fi
           if [ -z "$tag_sha" ]; then
             # Check again now: another release may have happened after the pull request was checked
-            ./scripts/check-version.sh | tee -a "$GITHUB_STEP_SUMMARY"
+            ./scripts/check-version.sh
           fi
           # On a re-run the release may already exist. Only accept it if it was made from this merge commit.
           if existing=$(gh release view "$tag" --json targetCommitish --jq .targetCommitish 2>view-error.txt); then
