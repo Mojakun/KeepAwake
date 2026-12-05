@@ -7,6 +7,12 @@ A macOS menu bar app that keeps your Mac from going to sleep.
 
 It cannot prevent sleep when you close the lid or put the Mac to sleep yourself (a macOS limitation).
 
+## Download
+
+Download `KeepAwake.dmg` from the [latest release](https://github.com/Mojakun/KeepAwake/releases/latest), open it and drag `KeepAwake` onto the `Applications` folder.
+
+The app is not notarized by Apple, so macOS blocks it the first time ("Apple could not verify…" on macOS 15 and later, "can't be opened…" on macOS 13 and 14). Close that dialog, then open **System Settings → Privacy & Security** and click **Open Anyway**. The release notes have step-by-step instructions.
+
 ## Building from source
 
 ### Requirements
@@ -28,6 +34,16 @@ This installs `~/Applications/KeepAwake.app` and launches it.
 swift test
 ```
 
+GitHub Actions runs the tests on every pull request and on every push to `staging`. Pull requests that GitHub Actions opens itself (Release to main, Sync main into staging) don't start workflows when they are opened; the Release to main pull request gets its checks from the runs for pushes to `staging`.
+
+## Branches and releases
+
+- Work happens on branches cut from `staging` (`feature/xxx`, `fix/xxx`, ...), merged into `staging` through pull requests
+- Whenever `staging` changes and has file changes against `main`, a `staging` → `main` pull request called "Release to main" is opened automatically
+- Releasing means merging that pull request: it creates the `v<version>` tag and a GitHub Release with the DMG, and opens a pull request that syncs `main` back into `staging`
+
+See [RELEASE.md](RELEASE.md) for the full steps.
+
 ## Project layout
 
 | Path | Role |
@@ -38,6 +54,8 @@ swift test
 | `Sources/KeepAwake` | App entry point that wires everything together |
 | `Resources/Info.plist` | App metadata |
 | `scripts/build.sh` | Builds the .app and installs it |
+| `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
+| `scripts/package.sh` | Builds the universal release DMG (used by GitHub Actions) |
 
 ## Localization
 
