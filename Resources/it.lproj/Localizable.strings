@@ -2,9 +2,9 @@
 
 "status.off" = "Blocco dello stop: disattivato";
 "status.onIndefinitely" = "Blocco dello stop: attivo (a tempo indeterminato)";
-"status.onUntilToday" = "Blocco dello stop: attivo (fino alle %@)";
-"status.onUntilTomorrow" = "Blocco dello stop: attivo (fino a domani alle %@)";
-"status.onUntilDate" = "Blocco dello stop: attivo (fino al %2$ld/%1$ld alle %3$@)";
+"status.onUntilToday" = "Blocco dello stop: attivo (fino a %@)";
+"status.onUntilTomorrow" = "Blocco dello stop: attivo (fino a domani, %@)";
+"status.onUntilDate" = "Blocco dello stop: attivo (fino al %2$ld/%1$ld, %3$@)";
 "toolTip.hint" = "Clic: attiva/disattiva  Clic destro: menu";
 "menu.turnOff" = "Disattiva";
 "menu.keepOnIndefinitely" = "Mantieni attivo a tempo indeterminato";
@@ -18,18 +18,18 @@
 "menu.quit" = "Esci";
 "menu.updateAvailable" = "Aggiornamento disponibile: versione %@…";
 "menu.checkForUpdates" = "Verifica aggiornamenti…";
-"menu.checkForUpdatesAutomatically" = "Verifica automaticamente aggiornamenti";
+"menu.checkForUpdatesAutomatically" = "Verifica automaticamente gli aggiornamenti";
 "alert.startFailed.title" = "Impossibile attivare il blocco dello stop";
 "alert.loginItemApproval.title" = "Approvazione richiesta";
 "alert.loginItemApproval.message" = "Consenti KeepAwake in Impostazioni di Sistema > Generali > Elementi login (Elementi login ed estensioni su macOS 15 e successivi).";
 "alert.loginItemFailed.title" = "Impossibile modificare “Apri al login”";
 "alert.updateAvailable.title" = "KeepAwake %@ è disponibile";
-"alert.updateAvailable.message" = "Hai la versione %@. Apri la pagina della versione per scaricare quella nuova.";
-"alert.viewRelease" = "Mostra versione";
+"alert.updateAvailable.message" = "Hai la versione %@. Apri la pagina di download per scaricare la nuova versione.";
+"alert.viewRelease" = "Apri pagina di download";
 "alert.later" = "Più tardi";
 "alert.upToDate.title" = "Il software è aggiornato";
 "alert.upToDate.message" = "KeepAwake %@ è la versione più recente.";
 "alert.updateCheckFailed.title" = "Impossibile verificare gli aggiornamenti";
 "alert.updateCheckFailed.message" = "Controlla la connessione a Internet o riprova più tardi.";
-"alert.updateCheckRateLimited.message" = "GitHub sta limitando le richieste. Riprova dopo le %@.";
+"alert.updateCheckRateLimited.message" = "GitHub sta limitando le richieste. Riprova a partire da %@.";
 "alert.unreadableRelease.message" = "L’ultima versione su GitHub non ha un numero di versione che questa app può leggere. Riprova più tardi.";

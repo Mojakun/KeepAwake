@@ -19,13 +19,13 @@
 "menu.updateAvailable" = "Update verfügbar: Version %@ …";
 "menu.checkForUpdates" = "Nach Updates suchen …";
 "menu.checkForUpdatesAutomatically" = "Automatisch nach Updates suchen";
-"alert.startFailed.title" = "Ruhezustand-Verhinderung konnte nicht eingeschaltet werden";
+"alert.startFailed.title" = "Ruhezustand konnte nicht verhindert werden";
 "alert.loginItemApproval.title" = "Genehmigung erforderlich";
 "alert.loginItemApproval.message" = "Erlaube KeepAwake unter „Systemeinstellungen“ > „Allgemein“ > „Anmeldeobjekte“ (ab macOS 15 „Anmeldeobjekte & Erweiterungen“).";
 "alert.loginItemFailed.title" = "„Bei der Anmeldung öffnen“ konnte nicht geändert werden";
 "alert.updateAvailable.title" = "KeepAwake %@ ist verfügbar";
-"alert.updateAvailable.message" = "Du hast Version %@. Öffne die Versionsseite, um die neue Version zu laden.";
-"alert.viewRelease" = "Version anzeigen";
+"alert.updateAvailable.message" = "Du hast Version %@. Öffne die Download-Seite, um die neue Version zu laden.";
+"alert.viewRelease" = "Download-Seite öffnen";
 "alert.later" = "Später";
 "alert.upToDate.title" = "Du bist auf dem neuesten Stand";
 "alert.upToDate.message" = "KeepAwake %@ ist die neueste Version.";

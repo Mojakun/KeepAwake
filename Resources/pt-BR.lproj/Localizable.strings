@@ -24,12 +24,12 @@
 "alert.loginItemApproval.message" = "Permita o KeepAwake em Ajustes do Sistema > Geral > Itens de Início (Itens de Início e Extensões no macOS 15 ou posterior).";
 "alert.loginItemFailed.title" = "Não Foi Possível Alterar “Abrir ao Iniciar Sessão”";
 "alert.updateAvailable.title" = "KeepAwake %@ Está Disponível";
-"alert.updateAvailable.message" = "Você tem a versão %@. Abra a página da versão para baixar a nova versão.";
-"alert.viewRelease" = "Ver Versão";
+"alert.updateAvailable.message" = "Você tem a versão %@. Abra a página de download para baixar a nova versão.";
+"alert.viewRelease" = "Abrir Página de Download";
 "alert.later" = "Mais Tarde";
 "alert.upToDate.title" = "Tudo Atualizado";
 "alert.upToDate.message" = "O KeepAwake %@ é a versão mais recente.";
 "alert.updateCheckFailed.title" = "Não Foi Possível Buscar Atualizações";
 "alert.updateCheckFailed.message" = "Verifique sua conexão com a internet ou tente novamente mais tarde.";
-"alert.updateCheckRateLimited.message" = "O GitHub está limitando as solicitações no momento. Tente novamente depois das %@.";
+"alert.updateCheckRateLimited.message" = "O GitHub está limitando as solicitações no momento. Tente novamente a partir de %@.";
 "alert.unreadableRelease.message" = "A versão mais recente no GitHub não tem um número de versão que este app consiga ler. Tente novamente mais tarde.";
