@@ -1,0 +1,25 @@
+name: Test
+
+on:
+  push:
+    branches: [staging]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels the run for its older commit.
+  # Each push to staging gets its own group: a shared group keeps only one pending run
+  # and cancels the rest, so some commits that land there would never be tested.
+  group: test-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift --version
+      - run: swift test
