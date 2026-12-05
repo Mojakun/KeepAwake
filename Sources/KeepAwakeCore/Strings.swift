@@ -39,6 +39,11 @@ public enum Strings {
     public static let menuLaunchAtLogin = "Launch at Login"
     public static let menuLaunchAtLoginNeedsApproval = "Launch at Login (Needs Approval, Click to Cancel)"
     public static let menuQuit = "Quit"
+    public static func menuUpdateAvailable(version: String) -> String {
+        "Update Available: Version \(version)…"
+    }
+    public static let menuCheckForUpdates = "Check for Updates…"
+    public static let menuCheckForUpdatesAutomatically = "Check for Updates Automatically"
 
     // MARK: Alerts
 
@@ -47,6 +52,20 @@ public enum Strings {
     public static let alertLoginItemApprovalMessage =
         "Allow KeepAwake in System Settings > General > Login Items."
     public static let alertLoginItemFailedTitle = "Couldn't Change Launch at Login"
+    public static func alertUpdateAvailableTitle(version: String) -> String {
+        "KeepAwake \(version) Is Available"
+    }
+    public static func alertUpdateAvailableMessage(currentVersion: String) -> String {
+        "You have version \(currentVersion). Open the release page to download the new version."
+    }
+    public static let alertViewRelease = "View Release"
+    public static let alertLater = "Later"
+    public static let alertUpToDateTitle = "You're Up to Date"
+    public static func alertUpToDateMessage(version: String) -> String {
+        "KeepAwake \(version) is the latest version."
+    }
+    public static let alertUpdateCheckFailedTitle = "Couldn't Check for Updates"
+    public static let alertUpdateCheckFailedMessage = "Check your internet connection and try again later."
     public static func ioKitError(code: Int32) -> String {
         String(format: "IOKit error: 0x%08x", code)
     }

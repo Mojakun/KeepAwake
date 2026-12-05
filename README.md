@@ -3,7 +3,7 @@
 A macOS menu bar app that keeps your Mac from going to sleep.
 
 - Click: turn sleep prevention on / off
-- Right-click (or Option / Control-click): menu — turn on for a set time, keep on indefinitely, launch at login, quit
+- Right-click (or Option / Control-click): menu — turn on for a set time, keep on indefinitely, launch at login, check for updates, quit
 
 It cannot prevent sleep when you close the lid or put the Mac to sleep yourself (a macOS limitation).
 
@@ -12,6 +12,12 @@ It cannot prevent sleep when you close the lid or put the Mac to sleep yourself 
 **[⬇ Download KeepAwake.dmg](https://github.com/Mojakun/KeepAwake/releases/latest/download/KeepAwake.dmg)** (latest version), open it and drag `KeepAwake` onto the `Applications` folder. Release notes: [latest release](https://github.com/Mojakun/KeepAwake/releases/latest).
 
 The app is not notarized by Apple, so macOS blocks it the first time ("Apple could not verify…" on macOS 15 and later, "can't be opened…" on macOS 13 and 14). Close that dialog, then open **System Settings → Privacy & Security** and click **Open Anyway**. The release notes have step-by-step instructions.
+
+### Updates
+
+KeepAwake checks for a new version when it starts and about once a day after that. When there is one, the menu shows **Update Available**; choosing it opens the release page, where you download the new DMG and replace the app. You can also choose **Check for Updates…**, or turn off **Check for Updates Automatically**.
+
+To check, the app asks the GitHub API for this repository's latest release (`api.github.com`). It sends nothing about you or your Mac, but GitHub sees the request's IP address, as with any website.
 
 ## Building from source
 

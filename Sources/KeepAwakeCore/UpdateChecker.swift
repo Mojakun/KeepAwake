@@ -1,0 +1,165 @@
+import Foundation
+
+/// Finds out whether a newer release than the running app has been published.
+///
+/// Checks on launch and then about once a day while automatic checks are on. Timers stop while
+/// the Mac is asleep, so `recheckSchedule()` is called on wake to catch up on a missed check.
+/// Failures are silent for automatic checks; only `checkNow` reports them.
+public final class UpdateChecker {
+    public enum ManualResult: Equatable {
+        case updateAvailable(Release)
+        case upToDate
+        case failed
+    }
+
+    /// Time between automatic checks
+    public static let interval: TimeInterval = 24 * 60 * 60
+    /// Up to this much is added to each automatic check, so users don't all ask at the same moment
+    public static let maxJitter: TimeInterval = 60 * 60
+    /// Wait after a failed check before trying again
+    public static let retryAfterFailure: TimeInterval = 60 * 60
+
+    enum Key {
+        static let automatic = "updateCheck.automatic"
+        static let lastCheck = "updateCheck.lastCheck"
+        static let etag = "updateCheck.etag"
+        static let latestVersion = "updateCheck.latestVersion"
+        static let latestURL = "updateCheck.latestURL"
+    }
+
+    public let currentVersion: SemanticVersion
+    /// A release newer than the running app, if one was found
+    public private(set) var availableUpdate: Release?
+    public var onChange: (() -> Void)?
+
+    private let fetcher: ReleaseFetcher
+    private let scheduler: Scheduler
+    private let store: KeyValueStore
+    private let now: () -> Date
+    private let jitter: () -> TimeInterval
+    private var pending: Cancellable?
+    private var isChecking = false
+    private var waitingForResult: [(ManualResult) -> Void] = []
+
+    public init(currentVersion: SemanticVersion, fetcher: ReleaseFetcher, scheduler: Scheduler,
+                store: KeyValueStore, now: @escaping () -> Date = Date.init,
+                jitter: @escaping () -> TimeInterval = { .random(in: 0...UpdateChecker.maxJitter) }) {
+        self.currentVersion = currentVersion
+        self.fetcher = fetcher
+        self.scheduler = scheduler
+        self.store = store
+        self.now = now
+        self.jitter = jitter
+        // Show what the last check found until the next one answers
+        if let cached = cachedRelease, cached.version > currentVersion {
+            availableUpdate = cached
+        }
+    }
+
+    /// On by default; turning it off stops the scheduled checks, turning it on checks if one is due
+    public var checksAutomatically: Bool {
+        get { store.object(forKey: Key.automatic) as? Bool ?? true }
+        set {
+            store.set(newValue, forKey: Key.automatic)
+            if newValue { recheckSchedule() } else { cancelPending() }
+            onChange?()
+        }
+    }
+
+    /// Call once on launch
+    public func start() {
+        guard checksAutomatically else { return }
+        check(completion: nil)
+    }
+
+    /// Call on wake: checks now if a check is due, else waits for the rest of the interval
+    public func recheckSchedule() {
+        guard checksAutomatically, !isChecking else { return }
+        guard let last = store.object(forKey: Key.lastCheck) as? Date else {
+            check(completion: nil)
+            return
+        }
+        let remaining = last.addingTimeInterval(Self.interval).timeIntervalSince(now())
+        if remaining <= 0 {
+            check(completion: nil)
+        } else {
+            schedule(after: remaining)
+        }
+    }
+
+    /// "Check for Updates…": always asks, and reports the result
+    public func checkNow(completion: @escaping (ManualResult) -> Void) {
+        check(completion: completion)
+    }
+
+    // MARK: - Checking
+
+    private func check(completion: ((ManualResult) -> Void)?) {
+        if let completion { waitingForResult.append(completion) }
+        guard !isChecking else { return }
+        isChecking = true
+        cancelPending()
+        // Only send the ETag when the release it belongs to is cached, so a 304 always has an answer
+        let etag = cachedRelease == nil ? nil : store.object(forKey: Key.etag) as? String
+        fetcher.fetchLatest(etag: etag) { [weak self] result in
+            self?.finish(result)
+        }
+    }
+
+    private func finish(_ result: ReleaseFetchResult) {
+        isChecking = false
+        let manual: ManualResult
+        switch result {
+        case let .release(release, etag):
+            store.set(etag, forKey: Key.etag)
+            store.set(release.version.description, forKey: Key.latestVersion)
+            store.set(release.pageURL.absoluteString, forKey: Key.latestURL)
+            manual = found(release)
+        case .notModified:
+            manual = cachedRelease.map(found) ?? .failed
+        case let .rateLimited(retryAfter):
+            manual = .failed
+            if checksAutomatically { schedule(after: max(retryAfter ?? Self.retryAfterFailure, 60)) }
+        case .failed:
+            manual = .failed
+            if checksAutomatically { schedule(after: Self.retryAfterFailure) }
+        }
+        let callbacks = waitingForResult
+        waitingForResult = []
+        callbacks.forEach { $0(manual) }
+    }
+
+    private func found(_ latest: Release) -> ManualResult {
+        store.set(now(), forKey: Key.lastCheck)
+        let update = latest.version > currentVersion ? latest : nil
+        if update != availableUpdate {
+            availableUpdate = update
+            onChange?()
+        }
+        if checksAutomatically { schedule(after: Self.interval + jitter()) }
+        return update.map(ManualResult.updateAvailable) ?? .upToDate
+    }
+
+    private var cachedRelease: Release? {
+        guard let v = store.object(forKey: Key.latestVersion) as? String,
+              let version = SemanticVersion(v),
+              let u = store.object(forKey: Key.latestURL) as? String,
+              let url = URL(string: u) else { return nil }
+        return Release(version: version, pageURL: url)
+    }
+
+    // MARK: - Scheduling
+
+    private func schedule(after interval: TimeInterval) {
+        cancelPending()
+        pending = scheduler.schedule(after: interval) { [weak self] in
+            self?.pending = nil
+            self?.check(completion: nil)
+        }
+    }
+
+    private func cancelPending() {
+        pending?.cancel()
+        pending = nil
+    }
+}

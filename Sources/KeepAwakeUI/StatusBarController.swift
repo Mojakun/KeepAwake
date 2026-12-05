@@ -4,10 +4,12 @@ import KeepAwakeSystem
 
 public final class StatusBarController: NSObject {
     private let session: AwakeSession
+    private let updateChecker: UpdateChecker?
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    public init(session: AwakeSession) {
+    public init(session: AwakeSession, updateChecker: UpdateChecker? = nil) {
         self.session = session
+        self.updateChecker = updateChecker
         super.init()
         if let button = statusItem.button {
             button.target = self
@@ -50,7 +52,11 @@ public final class StatusBarController: NSObject {
 
     private func showMenu() {
         let entries = MenuModel.entries(statusText: statusText, isActive: session.isActive,
-                                        hasEndDate: session.endDate != nil, loginStatus: LoginItem.status)
+                                        hasEndDate: session.endDate != nil, loginStatus: LoginItem.status,
+                                        update: updateChecker.map {
+                                            UpdateMenuState(availableVersion: $0.availableUpdate?.version.description,
+                                                            checksAutomatically: $0.checksAutomatically)
+                                        })
         statusItem.menu = makeMenu(entries)
         statusItem.button?.performClick(nil)
         statusItem.menu = nil  // So the next left click toggles again
@@ -98,6 +104,10 @@ public final class StatusBarController: NSObject {
         case .turnOnIndefinite: activate(duration: nil)
         case .turnOnTimed(let minutes): activate(duration: TimeInterval(minutes * 60))
         case .toggleLoginItem: toggleLoginItem()
+        case .openUpdatePage:
+            if let page = updateChecker?.availableUpdate?.pageURL { NSWorkspace.shared.open(page) }
+        case .checkForUpdates: checkForUpdates()
+        case .toggleAutomaticUpdateChecks: updateChecker?.checksAutomatically.toggle()
         case .quit: NSApp.terminate(nil)
         }
     }
@@ -107,6 +117,25 @@ public final class StatusBarController: NSObject {
             try session.activate(duration: duration)
         } catch {
             Alert.show(Strings.alertStartFailedTitle, error.localizedDescription)
+        }
+    }
+
+    private func checkForUpdates() {
+        guard let checker = updateChecker else { return }
+        checker.checkNow { result in
+            let current = checker.currentVersion.description
+            switch result {
+            case .updateAvailable(let release):
+                if Alert.ask(Strings.alertUpdateAvailableTitle(version: release.version.description),
+                             Strings.alertUpdateAvailableMessage(currentVersion: current),
+                             confirm: Strings.alertViewRelease, cancel: Strings.alertLater) {
+                    NSWorkspace.shared.open(release.pageURL)
+                }
+            case .upToDate:
+                Alert.show(Strings.alertUpToDateTitle, Strings.alertUpToDateMessage(version: current))
+            case .failed:
+                Alert.show(Strings.alertUpdateCheckFailedTitle, Strings.alertUpdateCheckFailedMessage)
+            }
         }
     }
 
