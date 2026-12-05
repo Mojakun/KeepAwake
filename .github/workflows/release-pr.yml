@@ -1,9 +1,9 @@
 # On every push to staging (including merged work branches), and when release.yml re-runs it after a release:
 #   - open the staging → main "Release to main" pull request if there isn't one
 #   - put the check-version check, required on main, on this commit, which becomes the pull request's head.
-#     A pull request opened by GitHub Actions doesn't start pull_request workflows, and this is the only
-#     workflow that reports check-version, so there is a single, current result. The test check comes
-#     from test.yml's push run.
+#     On a pull request opened by GitHub Actions, pull_request workflows wait for approval, so the required
+#     checks must come from push runs: this is the only workflow that reports check-version (a single,
+#     current result), and the test check comes from test.yml's push run.
 name: Release PR
 
 on:
@@ -85,7 +85,7 @@ jobs:
 
           To release:
           1. Bump CFBundleShortVersionString and CFBundleVersion in Resources/Info.plist to the same new value (through a pull request into staging)
-          2. When the checks (test, check-version) pass, merge with **Create a merge commit**
+          2. When the checks (test, check-version) pass, merge with **Create a merge commit**. Workflows on this pull request may wait for approval; approving them also checks that it comes from staging (only-from-staging)
 
           check-version stays red until the version is bumped. Merging creates the v<version> tag and a GitHub Release with the DMG. See RELEASE.md.")
           echo "Opened the Release to main pull request: $url" >> "$GITHUB_STEP_SUMMARY"

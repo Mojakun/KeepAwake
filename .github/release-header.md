@@ -1,6 +1,10 @@
+### [⬇ Download KeepAwake.dmg](https://github.com/{repo}/releases/download/{tag}/KeepAwake.dmg)
+
+(also under **Assets** at the bottom of this page)
+
 ## Install
 
-1. Download **KeepAwake.dmg** below and open it
+1. Download **KeepAwake.dmg** with the link above (or from **Assets** below) and open it
 2. Drag `KeepAwake` onto the `Applications` folder
 3. Open KeepAwake from your Applications folder
 
