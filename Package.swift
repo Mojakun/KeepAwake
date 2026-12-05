@@ -13,7 +13,7 @@ let package = Package(
         .testTarget(name: "KeepAwakeCoreTests", dependencies: ["KeepAwakeCore"]),
         .testTarget(name: "KeepAwakeSystemTests", dependencies: ["KeepAwakeSystem"]),
         .testTarget(name: "KeepAwakeUITests", dependencies: ["KeepAwakeUI"]),
-        // Checks the README translations and their links
+        // Checks the README translations and their links, and the install steps in the release notes
         .testTarget(name: "DocumentationTests"),
     ]
 )
