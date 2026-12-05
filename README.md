@@ -39,7 +39,7 @@ GitHub Actions runs the tests on every pull request and on every push to `stagin
 ## Branches and releases
 
 - Work happens on branches cut from `staging` (`feature/xxx`, `fix/xxx`, ...), merged into `staging` through pull requests
-- Whenever `staging` changes, a `staging` → `main` pull request called "Release to main" is opened automatically
+- Whenever `staging` changes and has file changes against `main`, a `staging` → `main` pull request called "Release to main" is opened automatically
 - Releasing means merging that pull request: it creates the `v<version>` tag and a GitHub Release with the DMG, and opens a pull request that syncs `main` back into `staging`
 
 See [RELEASE.md](RELEASE.md) for the full steps.

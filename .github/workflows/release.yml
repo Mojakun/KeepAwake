@@ -154,8 +154,8 @@ jobs:
   # Run the check again on staging so it can't be merged with the version just released.
   recheck-release-pr:
     needs: release
-    # Also after a failed release job: it may have failed after creating the tag
-    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'failure') }}
+    # Also after a failed or cancelled release job: it may have stopped after creating the tag
+    if: ${{ always() && needs.release.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
       actions: write

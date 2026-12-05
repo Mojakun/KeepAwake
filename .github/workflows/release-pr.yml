@@ -22,7 +22,9 @@ defaults:
     shell: bash
 
 concurrency:
-  group: release-pr
+  # One group for staging, so two runs can't both open a pull request. A run started on another
+  # branch by mistake gets its own group and can't cancel the staging run.
+  group: release-pr-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -94,7 +96,8 @@ jobs:
     needs: open-pr
     # Also run when open-pr failed before deciding, rather than being skipped, because a skipped
     # check counts as passed on an open pull request. (open-pr's own failure shows as a red run.)
-    if: ${{ !cancelled() && needs.open-pr.outputs.needed != 'false' }}
+    # Never on another branch: a green check-version there could satisfy main's required check
+    if: ${{ !cancelled() && github.ref == 'refs/heads/staging' && needs.open-pr.outputs.needed != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
