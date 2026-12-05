@@ -210,6 +210,60 @@ private func make(current: String = "1.0.0", store: MemoryStore = MemoryStore(),
         #expect(result == .upToDate)
     }
 
+    @Test func aRateLimitFarInTheFutureIsForgotten() {
+        // Two days ahead: once ignored, it must not come back when it gets under a day
+        let e = make()
+        e.store.values[UpdateChecker.Key.notBefore] = e.clock.now.addingTimeInterval(2 * day)
+        e.checker.start()
+        #expect(e.store.values[UpdateChecker.Key.notBefore] == nil)
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        e.clock.advance(day + 60)
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        #expect(result == .upToDate)
+    }
+
+    @Test func theLongestRateLimitSurvivesTheClockMovingBackALittle() {
+        let e = make()
+        e.checker.start()
+        e.fetcher.answer(.rateLimited(retryAfter: 30 * day))
+        e.clock.advance(-60)
+        var result: UpdateChecker.ManualResult?
+        e.checker.checkNow { result = $0 }
+        #expect(e.fetcher.requests.count == 1)
+        #expect(result == .rateLimited(until: e.clock.now.addingTimeInterval(UpdateChecker.maxRateLimitWait + 60)))
+    }
+
+    @Test func anAnswerEndsTheRateLimitWait() {
+        let e = make()
+        e.store.values[UpdateChecker.Key.notBefore] = e.clock.now.addingTimeInterval(-1)
+        e.checker.start()
+        e.fetcher.answer(.release(release("1.0.0"), etag: nil))
+        #expect(e.store.values[UpdateChecker.Key.notBefore] == nil)
+    }
+
+    @Test func aPageOutsideGitHubFromTheFetcherIsNotUsed() {
+        let e = make()
+        e.checker.start()
+        let bad = Release(version: SemanticVersion("9.9.9")!, pageURL: URL(string: "file:///Applications/Calculator.app")!)
+        e.fetcher.answer(.release(bad, etag: nil))
+        #expect(e.checker.availableUpdate == nil)
+        #expect(e.store.values[UpdateChecker.Key.latestURL] == nil)
+    }
+
+    @Test(arguments: ["https://github.com/Mojakun/KeepAwake/releases/tag/v1.1.0"])
+    func aGitHubReleasePageIsAllowed(_ page: String) {
+        #expect(Release.isAllowedPage(URL(string: page)!))
+    }
+
+    @Test(arguments: ["https://user@github.com/Mojakun/KeepAwake/releases",
+                      "https://github.com:8443/Mojakun/KeepAwake/releases",
+                      "https://github.com.example.com/Mojakun/KeepAwake/releases"])
+    func aGitHubLookalikeIsNotAllowed(_ page: String) {
+        #expect(!Release.isAllowedPage(URL(string: page)!))
+    }
+
     @Test(arguments: ["file:///Applications/Calculator.app",
                       "http://github.com/Mojakun/KeepAwake/releases/tag/v9.9.9",
                       "https://example.com/releases/tag/v9.9.9",
