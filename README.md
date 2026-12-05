@@ -5,7 +5,7 @@
 A macOS menu bar app that keeps your Mac from going to sleep.
 
 - Click: turn sleep prevention on / off
-- Right-click (or Option / Control-click): menu — turn on for a set time, keep on indefinitely, launch at login, check for updates, quit
+- Right-click (or Option / Control-click): menu — turn on for a set time, keep on indefinitely, launch at login, check for updates, language, quit
 
 It cannot prevent sleep when you close the lid or put the Mac to sleep yourself (a macOS limitation).
 
@@ -71,7 +71,7 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 
 ## Localization
 
-The app follows the language set in macOS. Its text lives in `Resources/<language>.lproj/Localizable.strings`; English (`Resources/en.lproj`) is the source, and anything not translated falls back to it. The code reads the text only through `Sources/KeepAwakeCore/Strings.swift`, where each entry is a complete phrase with placeholders.
+The app follows the language set in macOS, or the one chosen under **Language** in its menu (it restarts to switch). Choosing **Same as System** goes back to following macOS. Its text lives in `Resources/<language>.lproj/Localizable.strings`; English (`Resources/en.lproj`) is the source, and anything not translated falls back to it. The code reads the text only through `Sources/KeepAwakeCore/Strings.swift`, where each entry is a complete phrase with placeholders.
 
 To add a language, copy `Resources/en.lproj` to `Resources/<language>.lproj` and translate the values. `swift test` checks that every translation has the same keys and placeholders as English. Debug builds without an app bundle (`swift run`, the tests) are always in English, read from `Resources/en.lproj`. Build the app with `scripts/build.sh` to see it in other languages.
 

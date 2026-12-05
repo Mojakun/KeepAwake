@@ -1,0 +1,42 @@
+/* KeepAwake: French. Keys and placeholders must match en.lproj */
+
+"status.off" = "Empêcher la veille : désactivé";
+"status.onIndefinitely" = "Empêcher la veille : activé (indéfiniment)";
+"status.onUntilToday" = "Empêcher la veille : activé (jusqu’à %@)";
+"status.onUntilTomorrow" = "Empêcher la veille : activé (jusqu’à demain à %@)";
+"status.onUntilDate" = "Empêcher la veille : activé (jusqu’au %2$ld/%1$ld à %3$@)";
+"toolTip.hint" = "Clic : activer/désactiver  Clic droit : menu";
+"menu.turnOff" = "Désactiver";
+"menu.keepOnIndefinitely" = "Garder activé indéfiniment";
+"menu.turnOnIndefinitely" = "Activer indéfiniment";
+"menu.turnOnFor" = "Activer pendant";
+"menu.duration.minutes" = "%ld minutes";
+"menu.duration.oneHour" = "1 heure";
+"menu.duration.hours" = "%ld heures";
+"menu.launchAtLogin" = "Ouvrir à l’ouverture de session";
+"menu.launchAtLoginNeedsApproval" = "Ouvrir à l’ouverture de session (autorisation requise, cliquez pour annuler)";
+"menu.quit" = "Quitter";
+"menu.updateAvailable" = "Mise à jour disponible : version %@…";
+"menu.checkForUpdates" = "Rechercher les mises à jour…";
+"menu.checkForUpdatesAutomatically" = "Rechercher automatiquement les mises à jour";
+"alert.startFailed.title" = "Impossible d’empêcher la mise en veille";
+"alert.loginItemApproval.title" = "Autorisation requise";
+"alert.loginItemApproval.message" = "Autorisez KeepAwake dans Réglages Système > Général > Ouverture (« Ouverture et extensions » sur macOS 15 et ultérieur).";
+"alert.loginItemFailed.title" = "Impossible de modifier « Ouvrir à l’ouverture de session »";
+"alert.updateAvailable.title" = "KeepAwake %@ est disponible";
+"alert.updateAvailable.message" = "Vous avez la version %@. Ouvrez la page de téléchargement pour obtenir la nouvelle version.";
+"alert.viewRelease" = "Voir la page de téléchargement";
+"alert.later" = "Plus tard";
+"alert.upToDate.title" = "Vous êtes à jour";
+"alert.upToDate.message" = "KeepAwake %@ est la dernière version.";
+"alert.updateCheckFailed.title" = "Impossible de rechercher les mises à jour";
+"alert.updateCheckFailed.message" = "Vérifiez votre connexion à Internet ou réessayez plus tard.";
+"alert.updateCheckRateLimited.message" = "GitHub limite les requêtes pour le moment. Réessayez après %@.";
+"alert.unreadableRelease.message" = "La dernière version sur GitHub n’a pas de numéro de version que cette app sait lire. Réessayez plus tard.";
+
+"menu.language" = "Langue";
+"menu.language.sameAsSystem" = "Comme le système";
+"alert.restartForLanguage.title" = "Redémarrer KeepAwake pour changer de langue ?";
+"alert.restartForLanguage.message" = "La nouvelle langue sera utilisée après le redémarrage de KeepAwake.";
+"alert.restartForLanguage.whileOn.message" = "La nouvelle langue sera utilisée après le redémarrage de KeepAwake. Le redémarrage désactive l’empêchement de la veille.";
+"alert.restartNow" = "Redémarrer maintenant";
