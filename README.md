@@ -1,5 +1,7 @@
 # KeepAwake
 
+**English** | [日本語](docs/readme/README.ja.md) | [简体中文](docs/readme/README.zh-Hans.md) | [繁體中文](docs/readme/README.zh-Hant.md) | [한국어](docs/readme/README.ko.md) | [Español](docs/readme/README.es.md) | [Deutsch](docs/readme/README.de.md) | [Français](docs/readme/README.fr.md) | [Português (Brasil)](docs/readme/README.pt-BR.md) | [Italiano](docs/readme/README.it.md)
+
 A macOS menu bar app that keeps your Mac from going to sleep.
 
 - Click: turn sleep prevention on / off
@@ -54,20 +56,28 @@ See [RELEASE.md](RELEASE.md) for the full steps.
 
 | Path | Role |
 |---|---|
-| `Sources/KeepAwakeCore` | State, deadlines and all user-facing text (`Strings.swift`); no OS dependencies |
+| `Sources/KeepAwakeCore` | State, deadlines and the access to all user-facing text (`Strings.swift`); no OS dependencies |
 | `Sources/KeepAwakeSystem` | Wrappers around macOS features (IOKit, timers, login items) |
 | `Sources/KeepAwakeUI` | The menu bar item and its menu |
 | `Sources/KeepAwake` | App entry point that wires everything together |
 | `Resources/Info.plist` | App metadata |
+| `Resources/<language>.lproj` | The app's text in each language |
 | `scripts/build.sh` | Builds the .app and installs it |
 | `scripts/check-version.sh` | Checks that the version in Info.plist can be released |
 | `scripts/package.sh` | Builds the universal release DMG (used by GitHub Actions); needs Python 3.11+ and macOS 14+ |
 | `scripts/icon/` | Draws the app icon (a white cup) at every size and puts it into the app as `AppIcon.icns` (`build-icns.sh`, used by both build scripts) |
 | `scripts/dmg/` | The DMG window: layout (`settings.py`), background with the arrow (`make-background.swift`), and dmgbuild with its pinned wheels |
+| `docs/readme` | Translations of this README |
 
 ## Localization
 
-The UI is in English for now. Every user-facing string lives in `Sources/KeepAwakeCore/Strings.swift` as a complete phrase with placeholders, so it can be switched to `String(localized:)` and translated without touching the rest of the code.
+The app follows the language set in macOS. Its text lives in `Resources/<language>.lproj/Localizable.strings`; English (`Resources/en.lproj`) is the source, and anything not translated falls back to it. The code reads the text only through `Sources/KeepAwakeCore/Strings.swift`, where each entry is a complete phrase with placeholders.
+
+To add a language, copy `Resources/en.lproj` to `Resources/<language>.lproj` and translate the values. `swift test` checks that every translation has the same keys and placeholders as English. Debug builds without an app bundle (`swift run`, the tests) are always in English, read from `Resources/en.lproj`. Build the app with `scripts/build.sh` to see it in other languages.
+
+## Translations of this README
+
+`docs/readme/README.<language>.md` translate the parts of this README for people using the app (what it does, download, updates); building and releasing stay in English. When those parts change here, update every translation in the same pull request. `swift test` checks that each README links to all the others and that their links work.
 
 ## License
 

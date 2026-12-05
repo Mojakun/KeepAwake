@@ -27,6 +27,9 @@ for arch in arm64 x86_64; do
 done
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 scripts/icon/build-icns.sh "$APP"
+# The translations (<language>.lproj); the app reads them from Contents/Resources
+mkdir -p "$APP/Contents/Resources"
+cp -R Resources/*.lproj "$APP/Contents/Resources/"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 

@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleName</key><string>KeepAwake</string>
   <key>CFBundleIdentifier</key><string>local.keepawake</string>
   <key>CFBundleExecutable</key><string>KeepAwake</string>
