@@ -9,17 +9,23 @@ let output = URL(fileURLWithPath: CommandLine.arguments.count > 1 ? CommandLine.
 
 /// Draws on a 1024×1024 canvas (AppKit's y axis points up): a plain white cup and saucer on a
 /// single-color rounded square, in the spirit of the menu bar icon
-func draw() {
+/// - Parameters:
+///   - scale: pixels per canvas point, for the parts that don't follow the drawing transform
+///   - small: 16 and 32 pixels, where thin parts would blur: no shadow, a thicker handle and a wider gap
+func draw(scale: Double, small: Bool) {
     // Everything spans y 337...687, centered on the tile's 512
     // The macOS icon shape: a rounded square inset from the canvas, with a soft shadow
     let tile = NSRect(x: 100, y: 100, width: 824, height: 824)
     let shape = NSBezierPath(roundedRect: tile, xRadius: 185, yRadius: 185)
     NSGraphicsContext.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
-    shadow.shadowOffset = NSSize(width: 0, height: -8)
-    shadow.shadowBlurRadius = 20
-    shadow.set()
+    if !small {
+        // A shadow's offset and blur are in pixels, not in the scaled canvas
+        let shadow = NSShadow()
+        shadow.shadowColor = NSColor.black.withAlphaComponent(0.25)
+        shadow.shadowOffset = NSSize(width: 0, height: -8 * scale)
+        shadow.shadowBlurRadius = 20 * scale
+        shadow.set()
+    }
     NSColor(srgbRed: 0.93, green: 0.55, blue: 0.22, alpha: 1).setFill()
     shape.fill()
     NSGraphicsContext.restoreGraphicsState()
@@ -35,11 +41,12 @@ func draw() {
 
     // Handle
     let handle = NSBezierPath(roundedRect: NSRect(x: 618, y: 467, width: 140, height: 160), xRadius: 70, yRadius: 70)
-    handle.lineWidth = 40
+    handle.lineWidth = small ? 64 : 40
     handle.stroke()
 
     // Saucer, centered on the tile
-    NSBezierPath(roundedRect: NSRect(x: 250, y: 337, width: 524, height: 40), xRadius: 20, yRadius: 20).fill()
+    let saucerY = small ? 307.0 : 337.0   // a wider gap below the cup when small
+    NSBezierPath(roundedRect: NSRect(x: 250, y: saucerY, width: 524, height: 40), xRadius: 20, yRadius: 20).fill()
 }
 
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
@@ -52,7 +59,7 @@ let sizes: [(String, Int)] = [
 for (name, pixels) in sizes {
     guard let rep = NSBitmapImageRep(
         bitmapDataPlanes: nil, pixelsWide: pixels, pixelsHigh: pixels, bitsPerSample: 8,
-        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .calibratedRGB,
+        samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
         bytesPerRow: 0, bitsPerPixel: 0)
     else { fatalError("Could not create \(name)") }
     NSGraphicsContext.saveGraphicsState()
@@ -61,8 +68,9 @@ for (name, pixels) in sizes {
     let transform = NSAffineTransform()
     transform.scale(by: scale)
     transform.concat()
-    draw()
+    draw(scale: scale, small: pixels <= 32)
     NSGraphicsContext.restoreGraphicsState()
-    guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("Could not encode \(name)") }
+    // Tag the pixels as sRGB, the space the colors above are given in
+    guard let png = rep.retagging(with: .sRGB)?.representation(using: .png, properties: [:]) else { fatalError("Could not encode \(name)") }
     try png.write(to: output.appendingPathComponent("\(name).png"))
 }

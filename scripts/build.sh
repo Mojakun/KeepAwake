@@ -7,10 +7,7 @@ swift build -c release --product KeepAwake
 rm -rf build && mkdir -p "$APP/Contents/MacOS"
 cp "$(swift build -c release --show-bin-path)/KeepAwake" "$APP/Contents/MacOS/KeepAwake"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-# The app icon, drawn by scripts/icon/make-icon.swift
-mkdir -p build/icon "$APP/Contents/Resources"
-swift scripts/icon/make-icon.swift build/icon
-iconutil -c icns build/icon/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
+scripts/icon/build-icns.sh "$APP"
 codesign --force --sign - "$APP"
 mkdir -p ~/Applications
 pkill -x KeepAwake || true

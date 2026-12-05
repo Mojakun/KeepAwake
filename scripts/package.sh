@@ -26,10 +26,7 @@ for arch in arm64 x86_64; do
   lipo "$APP/Contents/MacOS/KeepAwake" -verify_arch "$arch"
 done
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-# The app icon, drawn by scripts/icon/make-icon.swift
-mkdir -p build/icon "$APP/Contents/Resources"
-swift scripts/icon/make-icon.swift build/icon
-iconutil -c icns build/icon/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
+scripts/icon/build-icns.sh "$APP"
 codesign --force --sign - "$APP"
 codesign --verify --strict "$APP"
 
