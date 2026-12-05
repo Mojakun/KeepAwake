@@ -12,7 +12,7 @@
 The release automation expects these GitHub settings:
 
 - **Settings → Actions → General → Workflow permissions**: "Allow GitHub Actions to create and approve pull requests" is on. Without it, the Release to main and sync pull requests can't be opened.
-- **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required.
+- **Rules for `main`**: no deletion or force pushes, changes only through pull requests, merge commits only, and the `test` and `check-version` checks are required. Those checks come from the runs for the commit, so they can't tell which branch a pull request comes from: only merge pull requests from `staging` into `main` (the `only-from-staging` check fails for any other branch, but it is not required, because the Release to main pull request opened by GitHub Actions doesn't run it until `staging` changes again).
 - **Rules for `staging`**: no deletion or force pushes.
 - **Settings → General → Pull Requests**: "Automatically delete head branches" is off, so `staging` survives the release merge. (The `staging` rule also protects it.)
 

@@ -131,7 +131,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base staging --head main --state open --json url --jq '.[0].url')
+          # --head matches the branch name only, so leave out pull requests from a fork's main
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base staging --head main --state open \
+            --json url,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')
           if [ -n "$open" ]; then
             echo "A sync pull request is already open: $open" >> "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -152,6 +154,8 @@ jobs:
   # Run the check again on staging so it can't be merged with the version just released.
   recheck-release-pr:
     needs: release
+    # Also after a failed release job: it may have failed after creating the tag
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.result == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       actions: write

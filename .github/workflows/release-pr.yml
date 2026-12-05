@@ -47,7 +47,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base main --head staging --state open --json url --jq '.[0].url')
+          # --head matches the branch name only, so leave out pull requests from a fork's staging
+          open=$(gh pr list -R "$GITHUB_REPOSITORY" --base main --head staging --state open \
+            --json url,isCrossRepository --jq '[.[] | select(.isCrossRepository | not)][0].url // empty')
           # Record this before anything else can fail, so an open pull request is always checked
           if [ -n "$open" ]; then
             echo "needed=true" >> "$GITHUB_OUTPUT"
@@ -90,8 +92,8 @@ jobs:
   # (unless a Release to main pull request is open, which must always be checked)
   check-version:
     needs: open-pr
-    # Also run (and fail) when open-pr failed before deciding, rather than being skipped,
-    # because a skipped check counts as passed on an open pull request
+    # Also run when open-pr failed before deciding, rather than being skipped, because a skipped
+    # check counts as passed on an open pull request. (open-pr's own failure shows as a red run.)
     if: ${{ !cancelled() && needs.open-pr.outputs.needed != 'false' }}
     runs-on: ubuntu-latest
     steps:
