@@ -107,10 +107,11 @@ jobs:
                 echo "$tag is already published with its DMG; left it unchanged" >> "$GITHUB_STEP_SUMMARY" ;;
             esac
           elif grep -q "release not found" "$RUNNER_TEMP/view-error.txt"; then
-            # --notes-file is put before the generated notes
+            # The header links straight to this release's DMG; --notes-file is put before the generated notes
+            sed -e "s|{repo}|$GITHUB_REPOSITORY|g" -e "s|{tag}|$tag|g" .github/release-header.md > "$RUNNER_TEMP/release-notes.md"
             gh release create "$tag" build/KeepAwake.dmg \
               --target "$SHA" --title "$tag" --generate-notes \
-              --notes-file .github/release-header.md
+              --notes-file "$RUNNER_TEMP/release-notes.md"
           else
             cat "$RUNNER_TEMP/view-error.txt" >&2
             exit 1
